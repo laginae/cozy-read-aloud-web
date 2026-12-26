@@ -29,6 +29,7 @@ await writeFile("output/build-meta.json", JSON.stringify(result.metafile, null, 
 for (const file of [
   "index.html",
   "styles.css",
+  "listening-tools.css",
   "pdf-text-layer.css",
   "manifest.webmanifest",
 ])

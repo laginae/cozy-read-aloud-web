@@ -269,10 +269,14 @@ export async function readFile(file, signal, onprogress = () => {}, onpreview = 
         content = await awaitActive(signal, () => page.getTextContent()),
         viewport = page.getViewport({ scale: 1 });
       characters = countPdfText(content.items, characters);
-      const layout = pdfFootnotes.markFootnotes(singleItemLayout(core.extractPdfTextLayout(content.items, { viewport }), content.items), content.items, viewport, number);
-      let bars;
-      if (OPS && page.getOperatorList && content.items.some(i=>/[\u{1d400}-\u{1d7ff}]/u.test(i.str))) {
-        try { bars=pdfBars.pdfBarOffsets(content.items,await awaitActive(signal,()=>page.getOperatorList()),OPS); }
+      const layout = pdfFootnotes.markFootnotes(singleItemLayout(core.separateAbstract(core.extractPdfTextLayout(content.items, { viewport }),content.items), content.items), content.items, viewport, number);
+      let bars, figures;
+      if (OPS && page.getOperatorList && (core.needsGraphics(layout) || content.items.some(i=>/[\u{1d400}-\u{1d7ff}]/u.test(i.str)))) {
+        try {
+          const operators=await awaitActive(signal,()=>page.getOperatorList());
+          bars=pdfBars.pdfBarOffsets(content.items,operators,OPS);
+          figures=new Set([...core.paperChanges(layout,content.items,operators,OPS,{})].filter(([,m])=>m.kind==='figure').map(([line])=>line));
+        }
         catch(error) { if (error.name==='AbortError') throw error; }
       }
       const fonts = pdfMath.pdfFontNames(page, content.items);
@@ -282,7 +286,7 @@ export async function readFile(file, signal, onprogress = () => {}, onpreview = 
         text: layout.text,
         layout,
         items: content.items,
-        fonts,
+        fonts, figures,
         bars,
         edgeCandidates: pdfHeaders.edgeCandidates(layout, content.items, viewport),
       };

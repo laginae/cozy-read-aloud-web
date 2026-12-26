@@ -29,6 +29,7 @@ import {
   ScanText,
   Languages,
 } from "lucide";
+import { listeningTools } from './listening-tools.js';
 import { ReaderPlayer } from "./player.js";
 import { bindReadingPreview } from './reading-preview.js';
 import { formatPreviewSample } from './speech-queue.js';
@@ -102,7 +103,7 @@ const settings = {
   skipHeaders: true,
   footnoteMode: "body",
 };
-for (const key of ["speed", "volume", "academic", "mathMode", "mathLanguage", "skipHeaders", "footnoteMode", 'tableMode', 'academicTableRepeatHeaders','academicFunctionStyle','academicIntervalStyle'])
+for (const key of ["quick1","quick2","quick3","speed", "volume", "academic", "mathMode", "mathLanguage", "skipHeaders", "footnoteMode", 'tableMode', 'academicTableRepeatHeaders','academicFunctionStyle','academicIntervalStyle'])
   if (saved[key] !== undefined) settings[key] = saved[key];
 const state = {
   docs: [],
@@ -122,6 +123,7 @@ function notify(message) {
   $("notice").hidden = !message;
   $("notice").querySelector("span").textContent = message || "";
 }
+let tools;
 const player = new ReaderPlayer({
   settings,
   onchange: renderPlayer,
@@ -228,6 +230,7 @@ function renderOutline() {
         $("scope").value = "all";
         state.queueScope = "all";
         state.queueSelection = null;
+        tools?.clear();
         player.load(queue, index);
         void player.start();
         closeSidebar();
@@ -266,6 +269,7 @@ function rebuild(resetScope = false) {
   if (whole) state.queueScope = 'all';
 }
 function activate(doc) {
+  tools?.clear();
   const retainedScroll = doc === state.current ? $("reader").scrollTop : 0;
   abortExport();
   state.current?.observer?.disconnect();
@@ -343,6 +347,7 @@ function addDocument(doc) {
 }
 const updatePassageSlider = passageSeek($('progress'),()=>player.items,value=>player.jump(value));
 function renderPlayer() {
+  tools?.refresh();
   const labels = {
     idle: "已停止",
     ready: "已就绪",
@@ -577,6 +582,7 @@ function play() {
     )
       player.load(buildQueue(state.current, settings));
     if (!player.items.length) return notify("当前范围没有可朗读文字。");
+    if (!player.practice) player.armPractice(tools.take(),scope==='selection');
     void player.start();
   } catch (e) {
     notify(e.message);
@@ -1057,6 +1063,7 @@ function setInterfaceLanguage(next) {
   button.setAttribute("aria-label", button.title);
   button.lang = language === "en" ? "zh-CN" : "en";
   translateInterface(language);
+  tools?.refresh();
   refreshPreview();
 }
 setInterfaceLanguage(saved.language);
@@ -1066,6 +1073,22 @@ const persistPreferences = () => {
     language: $("interface-language").value, dark: $("dark-mode").checked, contextMenu: $("context-enabled").checked,
   }) && $("remember-preferences").checked) notify("偏好无法保存；本次仍可正常使用。");
 };
+tools=listeningTools({
+    anchor:$("font-smaller"),reader:$("reader"),preferences:settings,save:persistPreferences,
+    documentForReading:()=>state.current,selection:()=>selectionQueue(state.current,state.selection,settings),
+    chooseSelection:()=>{ $("scope").value="selection";rebuild(); },
+    player:()=>player,language:()=>$("interface-language").value==="en",
+    perform(id){
+      if (id==='pause') return play();
+      if (id==='stop') return $("stop").onclick();
+      if (id==='locate') {
+        const previous=state.follow;state.follow=true;state.followUntil=0;state.followKey='';
+        try {followReading(player.audio?.duration?player.audio.currentTime/player.audio.duration:player.sourceProgress||0);}
+        finally { state.follow=previous; }
+      } else player.jump(player.index+(id==='next'?1:id==='prev'?-1:0));
+    }
+});
+tools.refresh();
 $("interface-language").onchange = event => setInterfaceLanguage(event.target.value);
 $("language-toggle").addEventListener("pointerdown", event => {
   // Keep the document selection when switching language with a pointer.

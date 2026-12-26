@@ -117,7 +117,7 @@ export function english(text) {
 export function installInterfaceLanguage(initial = 'zh-CN') {
   let language = initial;
   const originals = new WeakMap();
-  const excluded = node => node.parentElement?.closest('#reader, #paste-text, #document-title, #academic-preview dl, .cozy-ocr-form, .document-button span, #outline button:not(.outline-play)');
+  const excluded = node => node.parentElement?.closest('#reader, .cozy-spoken, .cozy-review, #paste-text, #document-title, #academic-preview dl, .cozy-ocr-form, .document-button span, #outline button:not(.outline-play)');
   function update() {
     document.documentElement.lang = language;
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

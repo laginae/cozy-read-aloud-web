@@ -1,4 +1,5 @@
 import { AudioPreparation, PlaybackTimings, audioKey } from "./audio-preparation.js";
+import { ListeningPractice, missingAudio } from './practice-session.js';
 export const ENDPOINT = "https://openrouter.ai/api/v1/audio/speech";
 export function onlineBody(text, settings) {
   if (!settings.consent || !settings.key?.trim())
@@ -126,8 +127,32 @@ export class ReaderPlayer {
     this.url = null;
     this.utterance = null;
     this.endedPaused = false;
+    this.pausedNext = null;
+  }
+  endPractice() {
+    this.practice?.interrupt();
+    this.practice = null;
+    if (this.originalItems) {
+      const index = this.items[this.index]?.originalIndex ?? this.index;
+      this.items=this.originalItems;
+      this.originalItems=null;
+      this.index=index;
+    }
+  }
+  armPractice(options, selection) {
+    if (!options || options.mode==='off') return;
+    const practice = new ListeningPractice(options,selection);
+    const plan=practice.plan(this.items,this.index);
+    this.originalItems=this.items;
+    this.practice=practice;
+    this.items=plan.items;
+    this.index=plan.index;
+  }
+  available(index) {
+    return this.settings.engine==="system" || this.cache.has(audioKey(this.items[index].text,this.settings));
   }
   stop() {
+    this.endPractice();
     this.generation++;
     this.preparation.cancel();
     this.timings.suspend();
@@ -153,7 +178,7 @@ export class ReaderPlayer {
   }
   seek(seconds) {
     const audio = this.audio;
-    if (!audio || !Number.isFinite(audio.duration)) return;
+    if (!audio || !Number.isFinite(audio.duration) || this.practice?.waiting) return;
     audio.currentTime = Math.max(
       0,
       Math.min(audio.duration - 0.01, audio.currentTime + seconds),
@@ -182,6 +207,9 @@ export class ReaderPlayer {
     this.sourceProgress = 0;
     this.phase = this.settings.engine === "system" ? "system" : "request";
     this.emit();
+    if (this.practice?.visited.has(this.index) && !this.available(this.index)) {
+      this.fail(Error(missingAudio)); return;
+    }
     const text = this.items[this.index].text,
       s = { ...this.settings };
     try {
@@ -200,6 +228,7 @@ export class ReaderPlayer {
         u.volume = s.volume;
         u.onstart = () => {
           if (generation === this.generation && this.status !== "paused") {
+            this.practice?.began(this.index);
             this.timings.playing(this.timings.now());
             this.status = "playing";
             this.emit();
@@ -235,6 +264,7 @@ export class ReaderPlayer {
         audio.onplaying = () => {
           if (generation !== this.generation || audio !== this.audio) return;
           if (this.status === "paused" || this.hidden) { audio.pause(); return; }
+          if (!measured) this.practice?.began(this.index);
           if (!measured || this.timings.intent) this.timings.playing(this.audioStartedAt);
           measured = true;
           this.prefetchNext(generation);
@@ -280,15 +310,31 @@ export class ReaderPlayer {
       }
     }
   }
-  ended(generation) {
+  async ended(generation) {
     if (generation !== this.generation) return;
     if (this.status === "paused") {
       this.endedPaused = true;
       return;
     }
+    let next=this.index+1;
+    const practice=this.practice;
+    if (practice) {
+      if (this.finishing===generation) return;
+      this.finishing=generation;
+      const ms=this.audio?.duration * 1000 / this.settings.speed;
+      try {
+        next=await practice.after(this.index,this.items,i=>this.available(i),()=>this.emit(),ms);
+      } catch(error) { if (generation===this.generation) this.fail(error); return; }
+      if (generation!==this.generation) return;
+      if (this.status==='paused') {this.pausedNext=next;return;}
+    }
+    this.advance(next);
+  }
+  advance(next) {
     this.timings.ended();
-    if (this.index + 1 < this.items.length) this.start(this.index + 1, "gap");
+    if (next < this.items.length) this.start(next, "gap");
     else {
+      this.endPractice();
       this.generation++;
       this.teardown();
       this.status = "complete";
@@ -298,6 +344,7 @@ export class ReaderPlayer {
   pause() {
     if (!["playing", "loading"].includes(this.status)) return;
     this.status = "paused";
+    this.practice?.pause(true);
     this.preparation.pause(true);
     this.timings.suspend();
     this.speech?.pause();
@@ -308,6 +355,9 @@ export class ReaderPlayer {
     if (this.status !== "paused") return;
     if (this.hidden) return;
     this.preparation.pause(false);
+    this.practice?.pause(false);
+    if (this.practice?.waiting) { this.status="playing";this.emit();return; }
+    if (this.pausedNext!=null) { this.status="playing";this.advance(this.pausedNext);return; }
     this.timings.begin("resumeToPlaying");
     this.audioStartedAt = this.timings.now();
     if (this.endedPaused) {
@@ -327,13 +377,19 @@ export class ReaderPlayer {
     }
   }
   jump(index) {
+    if (this.practice) {
+      if (index<0 || index>=this.items.length) return;
+      if (this.practice.visited.has(index) && !this.available(index)) { this.onerror(missingAudio);return; }
+      this.practice.move();
+    }
     const active = ["playing", "loading"].includes(this.status);
     this.generation++;
     this.preparation.cancel();
     this.timings.suspend();
     this.teardown();
     this.index = Math.max(0, Math.min(this.items.length - 1, index));
-    this.status = "ready";
+    this.status = this.practice && !active ? "paused" : "ready";
+    if (this.status==="paused") this.pausedNext=this.index;
     this.emit();
     if (active) this.start(this.index, "jumpToPlaying");
   }
@@ -351,6 +407,7 @@ export class ReaderPlayer {
     if (this.utterance) this.utterance.volume = value;
   }
   fail(error) {
+    this.endPractice();
     this.generation++;
     this.preparation.cancel();
     this.timings.suspend();
@@ -360,6 +417,7 @@ export class ReaderPlayer {
     this.onerror(error?.message || "朗读失败。");
   }
   prefetchNext(generation = this.generation) {
+    if (this.practice) return;
     if (generation !== this.generation || this.hidden || this.status === "paused"
       || this.settings.engine !== "openrouter" || this.settings.prefetch !== true) return;
     const next = this.items[this.index + 1];

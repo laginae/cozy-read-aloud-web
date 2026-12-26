@@ -25,14 +25,20 @@ export function buildQueue(doc, settings) {
 export function formatPreviewSample(sample, settings) {
   return queueBlocks({languageText:sample}, [{raw:sample,index:0,kind:'paragraph'}], settings).map(item=>item.text).join(' ');
 }
-export function queueBlocks(doc, blocks, settings) {
+export function queueBlocks(doc, blocks, settings, review) {
+  const record=(reason,text)=>{if(review && review.length<50) review.push(reason+' · '+text.slice(0,160));};
   const pageOptions = new Map();
   return blocks.flatMap(block => {
     if (settings.academic && block.kind === "code") return [];
     let raw = block.raw, rects = block.rects;
     if (block.pageData && !block.explicitSelection && block.lines?.length) {
-      const lines = block.lines.filter(line => !(settings.skipHeaders !== false && line.runningHeader)
-        && (settings.footnoteMode === "inline" || (settings.footnoteMode === "footnotes" ? line.footnote : !line.footnote)));
+      const lines = block.lines.filter(line => {
+        if (settings.skipHeaders !== false && line.runningHeader) record('页眉页脚 / Page edge',line.text);
+        else if (settings.academic && block.pageData.figures?.has(line)) record('图内文字 / Figure',line.text);
+        else if (settings.footnoteMode === 'inline' || (settings.footnoteMode === 'footnotes' ? line.footnote : !line.footnote)) return true;
+        else record('脚注范围 / Footnote filter',line.text);
+        return false;
+      });
       if (!lines.length) return [];
       if (lines.length !== block.lines.length) {
         raw = lines.map(line => line.text).join("\n").replace(/([A-Za-z])-\n(?=[a-z])/g, "$1");
@@ -47,7 +53,10 @@ export function queueBlocks(doc, blocks, settings) {
     if (block.pageData && settings.academic) {
       const p = block.pageData;
       if (!pageOptions.has(p)) pageOptions.set(p, { ...p, mathChanges: pdfMath.pdfMathChanges(p.layout, p.items, options, p.fonts, undefined, p.bars) });
-      raw = pdfSpeech.preparePdfSpeech(raw, pageOptions.get(p));
+      const before=raw;
+      raw = pdfSpeech.preparePdfSpeech(raw,pageOptions.get(p),!!block.explicitSelection);
+      if (review && raw!==before && pageOptions.get(p).mathChanges?.some(c=>before.includes(c.source)))
+        record('公式与符号 / Math',before);
     }
     const clean = speechText.sanitizeAcademicTextForSpeech(raw, options);
     const chunks = chunker.splitTextForSpeechChunks(clean, [240]).filter(Boolean);

@@ -1,6 +1,7 @@
 'use strict';
 
 const { applyPdfMathChanges, normalizePdfReferenceRows } = require('./pdf-speech/pdf-math');
+const { mergePaperChanges } = require('./pdf-paper');
 
 // Match only a unique, complete selection. Whitespace differences from the PDF
 // text layer are harmless; uncertain matches must never expand the read scope.
@@ -90,7 +91,12 @@ function speechText(text) {
   return normalizePdfReferenceRows(String(text)).replace(/[\u{1d400}-\u{1d7ff}]/gu,c=>c.normalize('NFKC'));
 }
 
-function preparePdfSpeech(text, page) {
+function pdfChangesForRange(page, text) {
+  return mergePaperChanges(page.layout, page.paper, page.mathChanges || [], text);
+}
+
+function preparePdfSpeech(text, page, selectionOnly = false) {
+  if (!selectionOnly && page?.paper?.size) page = { ...page, mathChanges:pdfChangesForRange(page,text) };
   if (!page?.mathChanges?.length) return speechText(text);
   const result = applyRange(text, page);
   if (result !== null) return speechText(result);
@@ -107,8 +113,8 @@ function preparePdfSelection(text, pages) {
   return pages.flatMap(page => {
     const start = Math.max(0, range.start - offset), end = Math.min(page.text.length, range.end - offset);
     offset += page.text.length + 1;
-    return end > start ? [preparePdfSpeech(page.text.slice(start, end), page)] : [];
+    return end > start ? [preparePdfSpeech(page.text.slice(start, end), page, true)] : [];
   }).join('\n').trim();
 }
 
-module.exports = { preparePdfSpeech, preparePdfSelection, uniquePdfRange: uniqueRange };
+module.exports = { preparePdfSpeech, preparePdfSelection, uniquePdfRange: uniqueRange, speechText, pdfChangesForRange };

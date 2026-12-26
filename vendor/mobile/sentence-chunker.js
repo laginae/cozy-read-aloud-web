@@ -2,12 +2,12 @@
 const { parseChunkLimits } = require('@laginae/note-reader-core');
 const normalize = (value) => String(value || '').replace(/\r\n?/g, '\n').trim();
 
+const { sentenceRanges } = require('@laginae/note-reader-core/semantic-chunker');
 function sentenceEnds(text) {
-  const parts = typeof Intl.Segmenter === 'function'
-    ? [...new Intl.Segmenter(undefined, { granularity: 'sentence' }).segment(text)]
-    : [...text.matchAll(/[\s\S]+?(?:[。！？!?]|\.(?=\s|$)|$)/g)].map((m) => ({ index: m.index, segment: m[0] }));
-  return parts.filter(({ segment }) => !/\b(?:Dr|Mr|Mrs|Prof|Fig|Figs|Eq|Eqs|Sec|No|vs|e\.g|i\.e|et al)\.$/i.test(segment.trim()))
-    .map(({ index, segment }) => index + segment.trimEnd().length);
+  return sentenceRanges(text).map(({end})=>{
+    while (end>0 && /\s/.test(text[end-1])) end--;
+    return end;
+  });
 }
 function cut(text, limit) {
   if (text.length <= limit) return text.length;
@@ -19,7 +19,7 @@ function cut(text, limit) {
     if (ends.length) return ends[ends.length - 1];
   }
   // Never split a UTF-16 surrogate pair at a provider's hard limit.
-  return /[\uD800-\uDBFF]/.test(text[limit - 1]) && limit > 1 ? limit - 1 : limit;
+  return /[\uD800-\uDBFF]/.test(text[limit - 1]) ? (limit > 1 ? limit - 1 : 2) : limit;
 }
 function splitDetailed(text, limits, spans = []) {
   const result = []; let offset = 0;
@@ -42,15 +42,35 @@ function continuesSentence(left, right) {
 }
 function createIncrementalSpeechChunker(limits, options = {}) {
   let text = ''; const spans = [];
+  let count = 0;
+  const sizes = parseChunkLimits(limits);
+  function drain() {
+    const ready = [];
+    while (text.length > sizes[Math.min(count,sizes.length-1)] + 256) {
+      const end = cut(text,sizes[Math.min(count,sizes.length-1)]);
+      const value = text.slice(0,end).trim();
+      const consumed = end + /^\s*/.exec(text.slice(end))[0].length;
+      if (value) {
+        ready.push(options.detailed ? {text:value,metadata:spans[0]?.metadata} : value);
+        count++;
+      }
+      text = text.slice(consumed);
+      for (const span of spans) span.end-=consumed;
+      while (spans.length && spans[0].end<=0) spans.shift();
+    }
+    return ready;
+  }
   return {
+    pending: () => text,
     push(value, metadata) {
       const next = normalize(value); if (!next) return [];
       if (text) text += continuesSentence(text, next) ? ' ' : '\n\n';
       text += next; spans.push({ end: text.length, metadata });
-      return [];
+      return options.streaming ? drain() : [];
     },
     finish() {
-      const result = splitDetailed(text, parseChunkLimits(limits), spans);
+      const result = splitDetailed(text, sizes.slice(Math.min(count,sizes.length-1)), spans);
+      count = 0;
       text = ''; spans.length = 0;
       return options.detailed ? result : result.map((part) => part.text);
     },

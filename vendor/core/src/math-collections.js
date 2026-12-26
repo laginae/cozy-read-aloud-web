@@ -53,6 +53,25 @@ function members(source) {
   if (stack.length) return null;
   result.push(source.slice(start)); return result;
 }
+function explicitSet(text, literalSets) {
+  return text.match(/^\\\{([\s\S]*)\\\}$/) || text.match(/^\\lbrace\b([\s\S]*)\\rbrace$/)
+    || (literalSets && text.match(/^\{([\s\S]*)\}$/));
+}
+
+// Only an entire membership statement can turn commas into a list of alternatives.
+function numericChoice(value, literalSets = false) {
+  if (!value || value.length > 128 || !value.includes(',') || !/\\(?:in|notin)\b/.test(value)) return null;
+  const text = value.replace(/\\(?:left|right)\b/g, '').trim();
+  const wrapped = (text.startsWith('(') && text.endsWith(')')) || (text.startsWith('（') && text.endsWith('）'));
+  const relation = (wrapped ? text.slice(1, -1).trim() : text).match(/^([A-Za-z]|\\[A-Za-z]+)\s*\\(in|notin)\b\s*([\s\S]+)$/);
+  if (!relation) return null;
+  const subject = atom(relation[1]), set = explicitSet(relation[3], literalSets);
+  if (!subject || !set) return null;
+  const items = set[1].split(',');
+  if (items.length < 2 || items.length > 6) return null;
+  const entries = items.map(value => atom(value));
+  return entries.every(entry => entry?.kind === 'number') ? { subject, entries, excluded: relation[2] === 'notin', wrapped } : null;
+}
 function bracketMathSpeech(value, { zh, brief, context, rangeOnly = false, natural = false, literalSets = false }, render) {
   let text = value.replace(/\\(?:left|right)\b/g, '').trim();
   const speak = entry => {
@@ -60,6 +79,20 @@ function bracketMathSpeech(value, { zh, brief, context, rangeOnly = false, natur
     if (!base || /^(?:Formula\.|公式。)$/.test(base)) return null;
     return (entry.sign ? (zh ? entry.sign === '+' ? '正' : '负' : entry.sign === '+' ? 'plus ' : 'minus ') : '') + base;
   };
+  const choice = numericChoice(text, literalSets);
+  if (choice) {
+    const subject = speak(choice.subject), values = choice.entries.map(speak);
+    if (!subject || values.some(value => !value)) return null;
+    const beforeLast = values.slice(0, -1).join(zh ? '、' : ', ');
+    if (brief) {
+      if (zh && choice.excluded) return subject + ' 不属于集合 ' + values.join('、');
+      return subject + (zh ? ' 可取 ' : choice.excluded ? ' is not one of ' : ' is one of ')
+        + beforeLast + (zh ? ' 或 ' : ' or ') + values.at(-1);
+    }
+    const verbal = zh ? subject + (choice.excluded ? ' 不属于 ' : ' 属于 ') + '包含 ' + values.join('、') + ' 的集合'
+      : subject + (choice.excluded ? ' does not belong to ' : ' belongs to ') + 'the set containing ' + beforeLast + ' and ' + values.at(-1);
+    return !choice.wrapped ? verbal : zh ? '左括号 ' + verbal + ' 右括号' : 'open parenthesis ' + verbal + ' close parenthesis';
+  }
   let prefix = '', membership = false, member = '';
   const relation = text.match(/^(.+?)\s*(\\notin\b|\\in\b|=)\s*(.+)$/);
   if (relation) {
@@ -73,8 +106,7 @@ function bracketMathSpeech(value, { zh, brief, context, rangeOnly = false, natur
         : (zh ? ' 不属于 ' : ' does not belong to '));
     text = relation[3].trim();
   }
-  const set = text.match(/^\\\{([\s\S]*)\\\}$/) || text.match(/^\\lbrace\b([\s\S]*)\\rbrace$/)
-    || (literalSets && text.match(/^\{([\s\S]*)\}$/));
+  const set = explicitSet(text, literalSets);
   if (set) {
     if (!set[1].trim()) return prefix + (zh ? '空集' : 'the empty set');
     const values = members(set[1]);
@@ -197,4 +229,4 @@ function conciseBracketSpeech(value, zh, render, functionStyle = 'of') {
   }
   return null;
 }
-module.exports = { intervalProse, bracketMathSpeech, conciseBracketSpeech };
+module.exports = { intervalProse, bracketMathSpeech, conciseBracketSpeech, numericChoice };

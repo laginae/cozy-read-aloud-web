@@ -3,7 +3,7 @@ const { structuredMathSpeech, replacePlainStructuredMath } = require('./structur
 const { greekMathCommands, greekNames } = require('./math-symbols');
 const { simpleFunctionCalls, speakSimpleFunctions, simpleFunctionSpeech } = require('./math-functions');
 const { conciseMathLabels } = require('./math-variable-labels');
-const { intervalProse, bracketMathSpeech, conciseBracketSpeech } = require('./math-collections');
+const { intervalProse, bracketMathSpeech, conciseBracketSpeech, numericChoice } = require('./math-collections');
 const { conciseFractionSpeech } = require('./math-fractions');
 
 const GREEK_NAMES = new Set(Object.values(greekNames));
@@ -112,7 +112,8 @@ function namedBounds(value) {
 function complexListeningMath(content) {
   const normalized = normalizeMathPresentation(content);
   if (normalized === null) return true;
-  return complexNormalizedMath(normalized);
+  // PDF text layers supply visible braces rather than LaTeX escape sequences.
+  return complexNormalizedMath(normalized) && !numericChoice(normalized, true);
 }
 function complexNormalizedMath(normalized) {
   const value = normalized.replace(/[_^]\s*(?:\{[^{}]*\}|\\[A-Za-z]+|[A-Za-z0-9])/g, '')
@@ -262,6 +263,16 @@ function mathSpeech(content, inputOptions = {}) {
       const label = { Var: ['variance', '方差'], Cov: ['covariance', '协方差'], Corr: ['correlation', '相关系数'] }[name];
       return prefix + (zh ? `${spoken.join(' 与 ')} 的${label[1]}` : `${label[0]} of ${spoken.join(' and ')}`);
     });
+  if (brief && value.includes('^') && value.includes('(')) {
+    // A parenthesized superscript on a variable can be a label, not an exponent or derivative.
+    value = value.replace(/\^\s*\{\s*\(\s*([A-Za-z]|\d+|\\[A-Za-z]+)\s*\)\s*\}(\s*_\s*(?:\{[^{}]{1,32}\}|[A-Za-z0-9]))?/g, (original, label, sub, at, source) => {
+      if (label.startsWith('\\') && !Object.hasOwn(MATH_SYMBOLS, label.slice(1))) return original;
+      const before = source.slice(0, at).trimEnd();
+      if (/(?:^|[=+−*/({,<>\-])\s*(?:\d+(?:\.\d+)?|\.\d+)$/.test(before)) return '^{' + label + '}' + (sub || '');
+      if (!/[A-Za-z0-9}]$/.test(before)) return original;
+      return (sub || '') + ' ' + (zh ? '上标 ' : 'superscript ') + label + ' ';
+    });
+  }
   value = value.replace(/\\([A-Za-z]+)/g, (_,symbol) => ` ${MATH_OPERATORS[symbol]?.[zh?1:0] || MATH_SYMBOLS[symbol] || symbol} `);
   value = value.replace(/\|([^|]+)\|/g, (_,a) => zh ? `${a} 的绝对值` : `absolute value of ${a}`);
   if (/\|/.test(value)) return omission('formula',options);
@@ -290,14 +301,31 @@ function academicLatex(text, options = {}) {
   for (const match of source.matchAll(pattern)) {
     result += source.slice(end, match.index);
     const contextOptions = contextualMathOptions(options, source.slice(0, match.index), source.slice(match.index + match[0].length));
-    const speech = mathSpeech(match.slice(1,5).find(v => v !== undefined), contextOptions);
+    const content = match.slice(1,5).find(v => v !== undefined);
+    const speech = mathSpeech(content, contextOptions);
     end = match.index + match[0].length;
     if (speech === 'Formula.' || speech === '公式。') {
       const ending = formulaNoticeEnding(speech, source.slice(end));
       const notice = formulaNoticeWithPause(speech, result).replace(speech, ending.notice);
       result = result.trimEnd() + notice.replace(/^(?=Formula|公式)/, ' ') + ' ';
       end += ending.consumed;
-    } else result += ` ${speech} `;
+    } else {
+      // Punctuation around a standalone numeric aside should only pause the voice.
+      // Leave link targets, expressions touching a function name, and ordinary prose alone.
+      const inline = match[3] !== undefined || match[4] !== undefined;
+      const lead = inline && source.slice(Math.max(0, match.index - 32), match.index);
+      const open = lead && /([（(])[ \t]{0,12}$/.exec(lead);
+      const close = open && /^[ \t]{0,12}([）)])/.exec(source.slice(end, end + 13));
+      if (speech && close && !/[\w\\$\]]/.test(lead[open.index - 1] || '') && (open[1] === '(' ? close[1] === ')' : close[1] === '）')
+        && academicOptions(contextOptions).academicMathStyle === 'concise' && numericChoice(normalizeMathPresentation(content))) {
+        result = result.slice(0, -open[0].length).replace(/[ \t]+$/, '');
+        const comma = contextOptions.mathReadingLanguage === 'chinese' ? '，' : ', ';
+        if (result && !result.endsWith('\n')) result += /[,.!?;:，。！？；：、]$/.test(result) ? (comma === '，' ? '' : ' ') : comma;
+        result += speech;
+        end += close[0].length;
+        if (/^[ \t]*[^\s,.!?;:，。！？；：、）)]/.test(source.slice(end))) result += comma;
+      } else result += ` ${speech} `;
+    }
   }
   return replacePlainStructuredMath(result + source.slice(end), (formula, context) => {
     const contextOptions = contextualMathOptions(options, context.before, context.after);

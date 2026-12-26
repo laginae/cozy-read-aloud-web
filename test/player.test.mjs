@@ -19,6 +19,31 @@ const audioResponse = () =>
   new Response(new Uint8Array([1, 2, 3]), {
     headers: { "content-type": "audio/mpeg" },
   });
+test("practice repeats use memory only; a missing selection cache never submits again",async()=>{
+  let calls=0; const plays=[], errors=[];
+  class Media {
+    duration=2; currentTime=0;
+    play(){plays.push(this);this.onplaying?.();return Promise.resolve();}
+    pause(){} removeAttribute(){} load(){}
+  }
+  const tick=()=>new Promise(r=>setImmediate(r));
+  const p=new ReaderPlayer({settings:{...online(),prefetch:true},AudioClass:Media,
+    fetcher:async()=>{calls++;return audioResponse();},onerror:message=>errors.push(message)});
+  p.load([{text:"Read the value of x. Then listen."}]);
+  assert.throws(()=>p.armPractice({mode:'selection'},false));
+  p.armPractice({mode:'3',gap:0},false);
+  await p.start();await tick();
+  for(let n=0;n<6;n++){p.audio.onended();await tick();}
+  assert.equal(p.status,'complete');assert.equal(calls,2);assert.equal(plays.length,6);
+  assert.equal(p.items.length,1);
+  p.armPractice({mode:'selection',gap:2},true);
+  await p.start();await tick();
+  p.audio.onended();p.pause();
+  assert.equal(p.practice.skipGap(),false);
+  p.cache.clear();p.resume();p.practice.skipGap();await tick();
+  assert.equal(p.status,'error'); assert.equal(calls,3);assert.match(errors.at(-1),/without resending/);
+});
+
 test("online requests require explicit consent and bounded input", async () => {
   let calls = 0;
   const fetcher = async () => {

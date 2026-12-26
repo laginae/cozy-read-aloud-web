@@ -226,6 +226,13 @@ try {
     await page.waitForTimeout(80);
   }
   await select("First right column sentence.", 6, 18);
+  await page.locator('#practice-open').click();
+  await page.locator('#preview-page').click();
+  assert.match(await page.locator('.cozy-spoken').innerText(),/First right column sentence/);
+  await page.locator('#preview-selection').click();
+  assert.equal((await page.locator('.cozy-spoken').innerText()).trim(),'right column');
+  assert.equal(audioRequests.length,0);
+  await page.keyboard.press('Escape');
   await page
     .getByRole("combobox", { name: "朗读范围", exact: true })
     .selectOption("selection");
@@ -355,7 +362,14 @@ try {
   await page.locator("#online-consent").check();
   assert.equal(await page.locator("#prefetch").isChecked(), false);
   await page.getByRole("button", { name: "关闭设置" }).click();
+  await page.locator('#practice-open').click();
+  await page.locator('#practice-mode').selectOption('3');
+  await page.locator('.cozy-listen-dialog summary').first().click();
+  await page.locator('#quick1').selectOption('locate');
+  await page.locator('#practice-apply').click();
   await page.getByRole("button", { name: "开始朗读", exact: true }).click();
+  await page.locator('.cozy-quick [data-tool=locate]').click();
+  await page.locator('.cozy-practice-strip [data-tool=exit]').click();
   await page.waitForFunction(
     () => document.querySelector("#play-status").textContent === "正在朗读",
   );

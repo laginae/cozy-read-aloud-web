@@ -1,5 +1,6 @@
 {
   "name": "cozy-read-aloud-web",
+  "author": "CozyCat Contributors",
   "version": "0.7.1",
   "private": true,
   "type": "module",

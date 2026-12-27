@@ -139,6 +139,13 @@ try {
   });
   await page.goto(base);
   console.log('Loaded app');
+  assert.equal(await page.title(), 'CozyCat Read Aloud Web');
+  assert.equal(await page.locator('.brand').getAttribute('aria-label'), 'CozyCat Read Aloud Web');
+  assert.equal(await page.locator('meta[name=author]').getAttribute('content'), 'CozyCat Contributors');
+  const manifest = JSON.parse(await readFile('dist/manifest.webmanifest', 'utf8'));
+  assert.equal(manifest.name, 'CozyCat Read Aloud Web');
+  assert.equal(manifest.short_name, 'CozyCat');
+  assert.equal(manifest.start_url, './');
   await page.locator("body").ariaSnapshot();
   await page
     .getByRole("heading", { name: "清晨散步", exact: true })

@@ -1,14 +1,16 @@
-# Cozy Read Aloud Web
+<img src="public/assets/cozy-cat.png" alt="CozyCat" width="80" align="right">
 
-**Full-body orange cat.** Choose the pet under Listening tools → Floating shortcuts to set size, motion, dragging and rest. In settings, preview natural pauses in prose or choose to keep punctuation or skip asides. Omitting asides can remove important information.
-
-**OpenRouter.** Five additional presets: Qwen3 TTS, Chatterbox, Voxtral, Inworld and MAI-Voice 2.1. Refresh uses public metadata only, without keys or text. Strict filtering needs a fresh catalog (one hour). In [privacy settings](https://openrouter.ai/settings/privacy), choose ZDR only for both groups and disable content logging and sharing. [No training does not mean zero retention](https://openrouter.ai/docs/guides/features/zdr).
-
-<img src="public/assets/cozy-cat.png" alt="Cozy Read Aloud" width="88">
+# CozyCat Read Aloud Web
 
 Read Markdown, text-based PDFs, local HTML and plain text in your browser, without installing Obsidian. Optional local OCR also reads printed text from images and individual scanned PDF pages after review. Select a passage, listen, and follow its highlight in the reading view.
 
 **[Open the web app](https://laginae.github.io/cozy-read-aloud-web/)** · [简体中文](README.zh-CN.md) · [Privacy](PRIVACY.md)
+
+By **CozyCat Contributors** · formerly **Cozy Read Aloud Web**
+
+**Full-body orange cat.** Choose the pet under Listening tools → Floating shortcuts to set size, motion, dragging and rest. In settings, preview natural pauses in prose or choose to keep punctuation or skip asides. Omitting asides can remove important information.
+
+**OpenRouter.** Five additional presets: Qwen3 TTS, Chatterbox, Voxtral, Inworld and MAI-Voice 2.1. Refresh uses public metadata only, without keys or text. Strict filtering needs a fresh catalog (one hour). In [privacy settings](https://openrouter.ai/settings/privacy), choose ZDR only for both groups and disable content logging and sharing. [No training does not mean zero retention](https://openrouter.ai/docs/guides/features/zdr).
 
 ## Start Reading
 
@@ -94,10 +96,8 @@ npm run test:browser
 
 The test expects the local server to be running. `BASE_URL` selects another deployment; `BROWSER_CHANNEL=msedge` uses installed Edge. GitHub Actions runs tests, builds and deploys only `dist/` to Pages. Test output, documents and credentials are never deployment inputs.
 
-## Related Projects
+## More from CozyCat
 
-- [Cozy Read Aloud for Obsidian desktop](https://github.com/laginae/note-reader-cosyvoice)
-- [Obsidian mobile reader](https://github.com/laginae/note-reader-mobile)
-- [Platform-neutral reader core](https://github.com/laginae/note-reader-core)
+[Obsidian desktop](https://github.com/laginae/note-reader-cosyvoice) · [Obsidian mobile](https://github.com/laginae/note-reader-mobile) · [Userscript](https://github.com/laginae/cozy-read-aloud-userscript) · [Qoder / VS Code](https://github.com/laginae/markdown-section-reader) · [CozyCat Reading Core](https://github.com/laginae/note-reader-core)
 
 Shared source provenance is listed in [VENDORED.md](VENDORED.md). The web adapter is MIT-licensed; bundled third-party code retains its respective licenses. See [validation](VALIDATION.md) for tested and untested boundaries. Report bugs using non-sensitive examples, never private documents or API keys.

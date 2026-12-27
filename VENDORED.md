@@ -4,7 +4,7 @@ The browser prototype reuses the platform-neutral reader core and selected brows
 
 - `vendor/core`: `@laginae/note-reader-core` 0.7.0, commit `b6bf0b34330e203930ad7c9fe929562fc95a4de5` (MIT). Includes its license and public regression fixtures.
 - `vendor/mobile`: PDF outline detection, math reading, footnote and header rules, speech preparation and the optional floating cat icon from `laginae/note-reader-mobile` 2.6.0, commit `66376146cc12a5033f0ffae5109ff1048cd4c2dc` (MIT).
-- `public/assets/cozy-cat.png`: existing Cozy Read Aloud project mark, reused from the public desktop plugin. No private document or screenshot assets are used.
+- `public/assets/cozy-cat.png`: CozyCat Read Aloud project mark, reused from the public desktop plugin. No private document or screenshot assets are used.
 
 The web adapter owns local file import, safe DOM rendering, browser playback and explicit online consent. Obsidian APIs, saved credentials, vault content and desktop executables are not bundled.
 

@@ -46,7 +46,7 @@ export function listeningTools({anchor,reader,preferences={},save=()=>{},documen
     let target=el;
     if (el.parentElement===rail && el.dataset.tool==='pause') {
       const phase=state()==='paused'?'paused':state()==='loading'?'loading':player().practice?.waiting?'resting':'playing';
-      target=cat.floatingIconTarget(el,preferences.floatingButtonStyle,phase);
+      target=cat.floatingIconTarget(el,preferences.floatingButtonStyle,phase,preferences);
     }
     if (target.toolIcon!==icon || !target.firstElementChild) {
       target.replaceChildren(createElement(icon));target.toolIcon=icon;
@@ -75,12 +75,16 @@ export function listeningTools({anchor,reader,preferences={},save=()=>{},documen
   const controls={};
   for(const id of ['prev','pause','next','count','skip','exit'])
     controls[id]=id==='count'?node('span',strip):button(strip,id,()=>act(id));
+  let petPosition;
   function position() {
     if (rail.hidden) return;
     const r=reader.getBoundingClientRect();
-    rail.style.right=Math.max(12,innerWidth-r.right+20)+'px';
-    rail.style.bottom=Math.max(12,innerHeight-r.bottom+12)+'px';
-    rail.style.visibility=r.height>72 && r.width>rail.offsetWidth+32?'visible':'hidden';
+    if(preferences.floatingButtonStyle!=='cat-full' || !preferences.catDrag)petPosition=null;
+    const x=Math.max(r.left+8,Math.min(r.right-rail.offsetWidth-16,(petPosition?.x??Infinity)-rail.lastElementChild.offsetLeft));
+    const y=Math.min(r.bottom-12,Math.max(r.top+rail.offsetHeight+8,petPosition?.bottom??Infinity));
+    rail.style.right=(innerWidth-x-rail.offsetWidth)+'px';
+    rail.style.bottom=(innerHeight-y)+'px';
+    rail.style.visibility=r.height>rail.offsetHeight+20 && r.width>rail.offsetWidth+24?'visible':'hidden';
   }
   globalThis.addEventListener('resize',position);
   const observer=new ResizeObserver(position); observer.observe(reader);
@@ -93,11 +97,13 @@ export function listeningTools({anchor,reader,preferences={},save=()=>{},documen
     const extras=[...new Set([1,2,3].map(i=>preferences['quick'+i]).filter(id=>Object.hasOwn(actions,id) && id!=='pause'))];
     const catOnly=!extras.length && cat.floatingStyle(preferences.floatingButtonStyle)!=='standard';
     rail.classList.toggle('is-cat-only',catOnly);
+    if(!rail.hidden && ['complete','ended'].includes(state()))cat.finishPet(rail.lastElementChild);
     rail.hidden=(!extras.length && !catOnly) || !running();
     if (!rail.hidden && rail.dataset.layout!==extras.join()) {
       rail.dataset.layout=extras.join();
       rail.replaceChildren();
       for(const id of [...extras,'pause']) button(rail,id,()=>act(id));
+      cat.bindPetDrag(rail.lastElementChild,pos=>{petPosition=pos;position();});
     }
     if(on) {
       controls.count.textContent=(loop.waiting?t('间隔 ','Gap '):'')+(loop.mode==='selection'?
@@ -144,13 +150,31 @@ export function listeningTools({anchor,reader,preferences={},save=()=>{},documen
       ['standard',t('标准图标（默认）','Standard icon (default)')],
       ['cat-static',t('小橘猫 · 静态','Orange cat · Static')],
       ['cat-animated',t('小橘猫 · 动态','Orange cat · Animated')],
+      ['cat-full',t('全身小橘猫','Orange cat · Full body')],
     ],cat.floatingStyle(preferences.floatingButtonStyle));
     extra.append(style.parentElement);
     const sample=node('span',style.parentElement,'cozy-cat-sample');
     sample.setAttribute('aria-hidden','true');
     style.before(sample);
-    style.onchange=()=>cat.floatingIconTarget(sample,style.value,'playing');
-    style.onchange();
+    const current=cat.petSettings(preferences);
+    const size=row(t('大小','Size'),'cat-size',[48,64,80].map(n=>[String(n),n+' px']),String(current.catSize));
+    const motion=row(t('动画','Motion'),'cat-motion',[['off',t('关闭','Off')],['gentle',t('轻柔','Gentle')],['lively',t('活泼','Lively')]],current.catMotion);
+    const toggle=(id,name,checked)=>{
+      const label=node('label',extra,'cozy-tool-field');label.append(name);
+      const input=node('input',label);input.type='checkbox';input.id=id;input.checked=checked;
+      return input;
+    };
+    const drag=toggle('cat-drag',t('允许拖动','Allow dragging'),current.catDrag);
+    const sleep=toggle('cat-sleep',t('暂停 30 秒后休息','Rest after 30 seconds paused'),current.catSleep);
+    const petOptions=()=>({catSize:Number(size.value),catMotion:motion.value,catDrag:drag.checked,catSleep:sleep.checked});
+    const petFields=[size,motion,drag,sleep];
+    for(const el of petFields)extra.append(el.parentElement);
+    const previewStyle=()=>{
+      for(const el of petFields) el.parentElement.hidden=style.value!=='cat-full';
+      cat.floatingIconTarget(sample,style.value,'playing',petOptions());
+    };
+    style.onchange=motion.onchange=previewStyle;
+    previewStyle();
     const slots=[1,2,3].map(i=>{
       const el=row(t('附加按钮 ','Action ')+i,'quick'+i,[['',t('不显示','Hidden')],
         ...['replay','locate','prev','next','stop','tools','skip','exit'].map(id=>[id,t(actions[id][1],actions[id][2])])],preferences['quick'+i]||'');
@@ -193,6 +217,7 @@ export function listeningTools({anchor,reader,preferences={},save=()=>{},documen
       if(!event.isTrusted)return;
       if(doc!==documentForReading())return dialog.close();
       preferences.floatingButtonStyle=cat.floatingStyle(style.value);
+      Object.assign(preferences,petOptions());
       slots.forEach((el,i)=>{preferences['quick'+(i+1)]=el.value;});
       save();
       if(!mode.disabled) {
@@ -208,7 +233,7 @@ export function listeningTools({anchor,reader,preferences={},save=()=>{},documen
     dialog.showModal();
   }
   dialog.onclose=()=>dialog.replaceChildren();
-  const clear=()=>{armed=null;if(dialog.open)dialog.close();dialog.replaceChildren();};
+  const clear=()=>{petPosition=null;armed=null;if(dialog.open)dialog.close();dialog.replaceChildren();};
   globalThis.addEventListener('pagehide',clear);
   return {refresh,clear,take(){const next=armed;armed=null;return next;}};
 }

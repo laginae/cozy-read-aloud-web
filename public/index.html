@@ -315,6 +315,8 @@
             </p>
           </div>
           <div id="online-options" hidden>
+            <label class="field">模型预设<select id="speech-model"><option value="elevenlabs/eleven-multilingual-v2">ElevenLabs Multilingual v2</option><option value="elevenlabs/eleven-flash-v2.5">ElevenLabs Flash v2.5</option></select></label>
+            <label class="check"><input id="speech-strict" type="checkbox"><span>严格筛选端点</span></label>
             <label class="field"
               >API 密钥<input
                 id="api-key"
@@ -363,6 +365,7 @@
           <label class="check"><input id="table-repeat-headers" type="checkbox" checked /><span>每行重复表头</span></label>
           <label class="field">简单函数读法<select id="function-style"><option value="of">保留 of</option><option value="compact">省略 of</option></select></label>
           <label class="field">区间读法<select id="interval-style"><option value="precise">保留端点条件</option><option value="range">只读起点到终点</option></select></label>
+          <label class="field">正文括号读法<select id="prose-brackets"><option value="natural">自然停顿</option><option value="keep">保留原始标点</option><option value="omit">跳过括号及内容</option></select></label>
           <details id="academic-preview"><summary>实际读法预览（本地文字）</summary></details>
           <label class="check"><input id="pdf-headers" type="checkbox" checked /><span>跳过重复 PDF 页眉页脚</span></label>
           <label class="field">PDF 脚注<select id="pdf-footnotes"><option value="body">正文（略过脚注）</option><option value="inline">正文与脚注</option><option value="footnotes">仅脚注</option></select></label>

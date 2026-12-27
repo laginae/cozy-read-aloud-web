@@ -1,5 +1,9 @@
 # Cozy Read Aloud Web
 
+**Full-body orange cat.** Choose the pet under Listening tools → Floating shortcuts to set size, motion, dragging and rest. In settings, preview natural pauses in prose or choose to keep punctuation or skip asides. Omitting asides can remove important information.
+
+**OpenRouter.** Five additional presets: Qwen3 TTS, Chatterbox, Voxtral, Inworld and MAI-Voice 2.1. Refresh uses public metadata only, without keys or text. Strict filtering needs a fresh catalog (one hour). In [privacy settings](https://openrouter.ai/settings/privacy), choose ZDR only for both groups and disable content logging and sharing. [No training does not mean zero retention](https://openrouter.ai/docs/guides/features/zdr).
+
 <img src="public/assets/cozy-cat.png" alt="Cozy Read Aloud" width="88">
 
 Read Markdown, text-based PDFs, local HTML and plain text in your browser, without installing Obsidian. Optional local OCR also reads printed text from images and individual scanned PDF pages after review. Select a passage, listen, and follow its highlight in the reading view.

@@ -30,6 +30,7 @@ import {
   Languages,
 } from "lucide";
 import { listeningTools } from './listening-tools.js';
+import { speechDirectory } from './speech-directory.js';
 import { ReaderPlayer } from "./player.js";
 import { bindReadingPreview } from './reading-preview.js';
 import { formatPreviewSample } from './speech-queue.js';
@@ -97,13 +98,13 @@ const settings = {
   academic: true,
   mathMode: "smart",
   mathLanguage: "auto",
-  tableMode: 'smart',
+  tableMode: 'smart', proseBrackets:'natural', strictSpeechRoutes:false,
   academicTableRepeatHeaders: true,
   academicFunctionStyle: 'of', academicIntervalStyle: 'precise',
   skipHeaders: true,
   footnoteMode: "body",
 };
-for (const key of ["quick1","quick2","quick3","floatingButtonStyle","speed", "volume", "academic", "mathMode", "mathLanguage", "skipHeaders", "footnoteMode", 'tableMode', 'academicTableRepeatHeaders','academicFunctionStyle','academicIntervalStyle'])
+for (const key of ["quick1","quick2","quick3","floatingButtonStyle","catSize","catMotion","catDrag","catSleep","proseBrackets","speed", "volume", "academic", "mathMode", "mathLanguage", "skipHeaders", "footnoteMode", 'tableMode', 'academicTableRepeatHeaders','academicFunctionStyle','academicIntervalStyle'])
   if (saved[key] !== undefined) settings[key] = saved[key];
 const state = {
   docs: [],
@@ -642,6 +643,7 @@ function changedOnline() {
   abortExport();
   player.stop();
   player.clearCache();
+  settings.strictSpeechRoutes=$("speech-strict").checked;
   settings.key = $("api-key").value.trim();
   settings.model = $("model").value.trim();
   settings.onlineVoice = $("online-voice").value.trim();
@@ -884,7 +886,7 @@ for (const [id, key] of [
   ["academic", "academic"],
   ["math-mode", "mathMode"],
   ["math-language", "mathLanguage"],
-  ['table-mode', 'tableMode'],
+  ['prose-brackets','proseBrackets'], ['table-mode', 'tableMode'],
   ['table-repeat-headers', 'academicTableRepeatHeaders'],
   ['function-style','academicFunctionStyle'], ['interval-style','academicIntervalStyle'],
   ["pdf-headers", "skipHeaders"],
@@ -1040,7 +1042,7 @@ window.addEventListener("keydown", (e) => {
 globalThis.speechSynthesis?.addEventListener("voiceschanged", refreshVoices);
 for (const [id, value] of Object.entries({ speed: settings.speed, volume: settings.volume,
   academic: settings.academic, "math-mode": settings.mathMode, "math-language": settings.mathLanguage,
-  'table-mode': settings.tableMode, 'table-repeat-headers': settings.academicTableRepeatHeaders,
+  'prose-brackets':settings.proseBrackets, 'table-mode': settings.tableMode, 'table-repeat-headers': settings.academicTableRepeatHeaders,
   'function-style':settings.academicFunctionStyle, 'interval-style':settings.academicIntervalStyle,
   "pdf-headers": settings.skipHeaders, "pdf-footnotes": settings.footnoteMode,
   "dark-mode": saved.dark || false, "context-enabled": saved.contextMenu ?? true,
@@ -1055,6 +1057,8 @@ $("follow").setAttribute("aria-pressed", String(state.follow));
 const translateInterface = installInterfaceLanguage(saved.language);
 const refreshPreview = bindReadingPreview($('academic-preview'),()=>settings,()=>$('interface-language').value,formatPreviewSample);
 $("function-style").disabled = $("interval-style").disabled = settings.mathMode === 'all';
+const updateDirectory=speechDirectory({model:$('model'),voice:$('online-voice'),preset:$('speech-model'),
+  strict:$('speech-strict'),changed:changedOnline,language:()=>$('interface-language').value==='en'});
 function setInterfaceLanguage(next) {
   const language = next === "en" ? "en" : "zh-CN";
   $("interface-language").value = language;
@@ -1063,6 +1067,7 @@ function setInterfaceLanguage(next) {
   button.setAttribute("aria-label", button.title);
   button.lang = language === "en" ? "zh-CN" : "en";
   translateInterface(language);
+  updateDirectory();
   tools?.refresh();
   refreshPreview();
 }

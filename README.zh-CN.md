@@ -1,5 +1,9 @@
 # Cozy Read Aloud Web
 
+**全身小橘猫与朗读设置。** 在“听读工具 → 悬浮快捷按钮”选全身小橘猫，可调大小、动画、拖动和暂停休息。正文括号默认自然停顿，可在设置中预览或改为保留原标点、跳过括号及内容。跳过内容可能漏掉重要信息。
+
+**OpenRouter。** 新增 Qwen3 TTS、Chatterbox、Voxtral、Inworld 和 MAI-Voice 2.1。目录刷新只请求公开模型、音色与端点元数据，不发正文或密钥。严格筛选要求近一小时内的目录。请在[账户隐私设置](https://openrouter.ai/settings/privacy)对 Google 和其他模型都选 ZDR only，关闭日志和数据共享。[不用于训练不等于零留存](https://openrouter.ai/docs/guides/features/zdr)。
+
 <img src="public/assets/cozy-cat.png" alt="Cozy Read Aloud" width="88">
 
 无需安装 Obsidian，在浏览器中朗读 Markdown、文本型 PDF、本地 HTML 和 TXT；可选本机 OCR 还支持图片文字和扫描 PDF 单页，校对后朗读。选中文字后起读，在阅读视图中跟随高亮。

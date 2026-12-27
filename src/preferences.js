@@ -1,9 +1,9 @@
 export const PREFERENCE_KEY = 'cozy-reading-preferences-v1';
-const enums = { floatingButtonStyle: ['standard', 'cat-static', 'cat-animated'], language: ['zh-CN', 'en'], mathMode: ['smart', 'skip', 'all'], tableMode: ['smart', 'skip', 'all'],
+const enums = { catMotion:['off','gentle','lively'], catSize:[48,64,80],proseBrackets:['natural','keep','omit'],floatingButtonStyle: ['standard', 'cat-static', 'cat-animated','cat-full'], language: ['zh-CN', 'en'], mathMode: ['smart', 'skip', 'all'], tableMode: ['smart', 'skip', 'all'],
   academicFunctionStyle: ['of', 'compact'], academicIntervalStyle: ['precise', 'range'],
   mathLanguage: ['auto', 'chinese', 'english'], footnoteMode: ['body', 'inline', 'footnotes'] };
 for (const key of ['quick1','quick2','quick3']) enums[key]=['','prev','next','replay','locate','stop','skip','exit','tools'];
-const booleans = ['academic', 'skipHeaders', 'highlight', 'follow', 'dark', 'contextMenu', 'academicTableRepeatHeaders'];
+const booleans = ['catSleep','catDrag','academic', 'skipHeaders', 'highlight', 'follow', 'dark', 'contextMenu', 'academicTableRepeatHeaders'];
 export function safePreferences(input = {}) {
   const out = {};
   for (const [key, options] of Object.entries(enums)) if (options.includes(input[key])) out[key] = input[key];

@@ -1,20 +1,20 @@
 {
   "schema": 1,
-  "coreVersion": "0.6.0",
+  "coreVersion": "0.7.0",
   "files": [
     {
       "path": "vendor/core/index.js",
       "repository": "note-reader-core",
       "source": "index.js",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
-      "sha256": "bc9656e8519b165f219593a75d819edab5a524031bfbe7a4308fa993ec8df9b4"
+      "sha256": "457d74efa595754f86b6a6148d4381b31f0935ed072c45f715e90e46b9c9ab19"
     },
     {
       "path": "vendor/core/LICENSE",
       "repository": "note-reader-core",
       "source": "LICENSE",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
       "sha256": "a9d2578d42f61df71a23238c9d2526fda8634a0bfed6bf08580de5a7f87edbbb"
     },
@@ -22,23 +22,23 @@
       "path": "vendor/core/package.json",
       "repository": "note-reader-core",
       "source": "package.json",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
-      "sha256": "e9b5ce922579187b153115bd43df77af9865460cd4e48234914973a687ba925e"
+      "sha256": "c9a76edb7488ecc58d316f8c692731c44dc9c564095a7f47f96dacc12f0ad9fb"
     },
     {
       "path": "vendor/core/src/academic-preview.js",
       "repository": "note-reader-core",
       "source": "src/academic-preview.js",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
-      "sha256": "34d8b1933a25113dd418ea798f7e9ab2a952e526eeff2bc0d285a9b7d9a14b14"
+      "sha256": "9ee3729bc40b02f80169a7655d663e83980ce2e025245cc41e390753c63750a8"
     },
     {
       "path": "vendor/core/src/academic-speech.js",
       "repository": "note-reader-core",
       "source": "src/academic-speech.js",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
       "sha256": "7c2aaf7e612771a20ae69298f932c2e219225b0c396961de6ffeb0ea394a585b"
     },
@@ -46,7 +46,7 @@
       "path": "vendor/core/src/audio-checkpoint.js",
       "repository": "note-reader-core",
       "source": "src/audio-checkpoint.js",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
       "sha256": "fceb7273a99d7f4df2ab2343e3bb7985c510e6b6ae3e3a6d3fb0ac4aeee96731"
     },
@@ -54,7 +54,7 @@
       "path": "vendor/core/src/math-collections.js",
       "repository": "note-reader-core",
       "source": "src/math-collections.js",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
       "sha256": "6cdcac130fd1eab6d5d3180da61d7e3c7f463898224ca34fa1d8824527ed304a"
     },
@@ -62,7 +62,7 @@
       "path": "vendor/core/src/math-fractions.js",
       "repository": "note-reader-core",
       "source": "src/math-fractions.js",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
       "sha256": "7cf748d297ce531f013b2b08b486f3bd5bfaabcd5b4bdb0364648e14b4d415bb"
     },
@@ -70,7 +70,7 @@
       "path": "vendor/core/src/math-functions.js",
       "repository": "note-reader-core",
       "source": "src/math-functions.js",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
       "sha256": "b8efcb934e0e2b7cb807cfb93b43a6ada628598231390045c71da6a4b1d62307"
     },
@@ -78,7 +78,7 @@
       "path": "vendor/core/src/math-symbols.js",
       "repository": "note-reader-core",
       "source": "src/math-symbols.js",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
       "sha256": "c3eeeca5097acbff11f1cacf5e5d007882f01ad527ae6616e4df981763ed4d3c"
     },
@@ -86,7 +86,7 @@
       "path": "vendor/core/src/math-variable-labels.js",
       "repository": "note-reader-core",
       "source": "src/math-variable-labels.js",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
       "sha256": "fbbbc76f71eccc7b964dfb9f7ebd255f84028293e13e1b436abf815591cb9b83"
     },
@@ -94,7 +94,7 @@
       "path": "vendor/core/src/pdf-display-blocks.js",
       "repository": "note-reader-core",
       "source": "src/pdf-display-blocks.js",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
       "sha256": "e9fa583bb5258e16e6f5aa0f1b600894996ebd0c9b1629fe1fffbb771df5b84a"
     },
@@ -102,7 +102,7 @@
       "path": "vendor/core/src/pdf-heading-hierarchy.js",
       "repository": "note-reader-core",
       "source": "src/pdf-heading-hierarchy.js",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
       "sha256": "5072ae782567d3d35959e749b8027a9965d6ecd618ac2c73f52509870d4c49bc"
     },
@@ -110,7 +110,7 @@
       "path": "vendor/core/src/pdf-layout.js",
       "repository": "note-reader-core",
       "source": "src/pdf-layout.js",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
       "sha256": "f764d8f6696dabcdb58ea1ff5dd16ccefb25121c0840ba3b1a7a2e95fbe40c66"
     },
@@ -118,7 +118,7 @@
       "path": "vendor/core/src/pdf-numbered-displays.js",
       "repository": "note-reader-core",
       "source": "src/pdf-numbered-displays.js",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
       "sha256": "dd2c687b64ed48936770e892627ca55c722143d4da1b1d9958040b0fd39eaf00"
     },
@@ -126,7 +126,7 @@
       "path": "vendor/core/src/pdf-paper.js",
       "repository": "note-reader-core",
       "source": "src/pdf-paper.js",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
       "sha256": "28581d551b1b7024ae13c7338b362222b1e897cdd9708f575ee5dab1694fafb2"
     },
@@ -134,7 +134,7 @@
       "path": "vendor/core/src/playback-queue.js",
       "repository": "note-reader-core",
       "source": "src/playback-queue.js",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
       "sha256": "72da68a951f25d8f55ff0e8ae5c2b59075a242c5af80e772525f48a281274e03"
     },
@@ -142,7 +142,7 @@
       "path": "vendor/core/src/practice.js",
       "repository": "note-reader-core",
       "source": "src/practice.js",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
       "sha256": "5a190106f04998a29f61e013676eccd60ab3cbd9b484400f396cfbdf76b8c514"
     },
@@ -150,15 +150,23 @@
       "path": "vendor/core/src/pronunciation.js",
       "repository": "note-reader-core",
       "source": "src/pronunciation.js",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
       "sha256": "72d80d2707f798b03494177113c4b67c503e3fe7e337dc5063a4b187031df681"
+    },
+    {
+      "path": "vendor/core/src/prose.js",
+      "repository": "note-reader-core",
+      "source": "src/prose.js",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
+      "unreleasedChange": false,
+      "sha256": "7d7262e40aa6b5078e5b605c785c6a9c97b8709f8c547183bdc6f329e9206255"
     },
     {
       "path": "vendor/core/src/reading-position.js",
       "repository": "note-reader-core",
       "source": "src/reading-position.js",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
       "sha256": "0afae464ca9cc1688f8f30999de830b72e3e4d10938edfb7986aa2f721461653"
     },
@@ -166,23 +174,31 @@
       "path": "vendor/core/src/reading-profiles.js",
       "repository": "note-reader-core",
       "source": "src/reading-profiles.js",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
-      "sha256": "17414e62f8b34e886971c33adba273b380862e9f360d12c652c2c5b6178b4f73"
+      "sha256": "c0a8f4b327b0586b9c73b7279864f316efe8f6403db5fc75b027b8659f59c707"
     },
     {
       "path": "vendor/core/src/semantic-chunker.js",
       "repository": "note-reader-core",
       "source": "src/semantic-chunker.js",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
       "sha256": "f2d059060c8205beb5ed9114c1defaa48c39990538df98b67969cf147d0c0c00"
+    },
+    {
+      "path": "vendor/core/src/speech-catalog.js",
+      "repository": "note-reader-core",
+      "source": "src/speech-catalog.js",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
+      "unreleasedChange": false,
+      "sha256": "648cfcf30c52ec22723ecc3ef686eac4df273e929536e474730fc2e2edb48b1c"
     },
     {
       "path": "vendor/core/src/structured-math.js",
       "repository": "note-reader-core",
       "source": "src/structured-math.js",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
       "sha256": "ca3fd95eb95a4e9bd22a7fe8e5039344fc3d47ff77b82dd448c6fbd2de928c36"
     },
@@ -190,7 +206,7 @@
       "path": "vendor/core/src/task-state.js",
       "repository": "note-reader-core",
       "source": "src/task-state.js",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
       "sha256": "803197719eaa48695c33c1f1c6ec992297d26906e1bc56ef309afd2c6526a9f8"
     },
@@ -198,15 +214,15 @@
       "path": "vendor/core/src/text-cleaning.js",
       "repository": "note-reader-core",
       "source": "src/text-cleaning.js",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
-      "sha256": "123a0ad3cdeb59613590802179d951e8e3edabf6768e510d11a30034fc6ce887"
+      "sha256": "8c512438b35d02c7ada70f101514cd1cbdee50c5f4e1a509bcdd61882d13ceb1"
     },
     {
       "path": "vendor/core/test/math-golden-fixtures.cjs",
       "repository": "note-reader-core",
       "source": "test/math-golden-fixtures.cjs",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
       "sha256": "86eb9e43e466d34a3fb0f33add5692783da0c45e2f211640b37e8d7dc25051b0"
     },
@@ -214,7 +230,7 @@
       "path": "vendor/core/test/pdf-golden-fixtures.cjs",
       "repository": "note-reader-core",
       "source": "test/pdf-golden-fixtures.cjs",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
       "sha256": "7bde4d6ecc42a8e7f2c12debaa9a65c977452dbf7f9c5a160cc45f8eedf65f22"
     },
@@ -222,15 +238,23 @@
       "path": "vendor/mobile/cat-button.js",
       "repository": "note-reader-mobile",
       "source": "src/cat-button.js",
-      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
+      "baseRevision": "66376146cc12a5033f0ffae5109ff1048cd4c2dc",
       "unreleasedChange": false,
-      "sha256": "7dfa3bddcff941ecbf8b82838eb8b8dcd025d30460435b1e9d26c27cf1666d5e"
+      "sha256": "e6db230770600bd38e0f4667128e277765629f6618cf3e17c854f43ea071594c"
+    },
+    {
+      "path": "vendor/mobile/catalog-client.js",
+      "repository": "note-reader-mobile",
+      "source": "src/catalog-client.js",
+      "baseRevision": "66376146cc12a5033f0ffae5109ff1048cd4c2dc",
+      "unreleasedChange": false,
+      "sha256": "c5158c948bc8af2157c57c0acb215e9576a4a1d418751bb319cc708feb9cc730"
     },
     {
       "path": "vendor/mobile/LICENSE",
       "repository": "note-reader-mobile",
       "source": "LICENSE",
-      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
+      "baseRevision": "66376146cc12a5033f0ffae5109ff1048cd4c2dc",
       "unreleasedChange": false,
       "sha256": "a9d2578d42f61df71a23238c9d2526fda8634a0bfed6bf08580de5a7f87edbbb"
     },
@@ -238,7 +262,7 @@
       "path": "vendor/mobile/pdf-footnotes.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-footnotes.js",
-      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
+      "baseRevision": "66376146cc12a5033f0ffae5109ff1048cd4c2dc",
       "unreleasedChange": false,
       "sha256": "cd7ef93846f45e7a70490c01078f2e22d309724bda053dcbbea0222844e503dd"
     },
@@ -246,7 +270,7 @@
       "path": "vendor/mobile/pdf-headers.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-headers.js",
-      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
+      "baseRevision": "66376146cc12a5033f0ffae5109ff1048cd4c2dc",
       "unreleasedChange": false,
       "sha256": "75d08ddc12846333143c3888925033b18f43a8b8495abe8fef0b67ac8332bea0"
     },
@@ -254,7 +278,7 @@
       "path": "vendor/mobile/pdf-numbered-displays.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-numbered-displays.js",
-      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
+      "baseRevision": "66376146cc12a5033f0ffae5109ff1048cd4c2dc",
       "unreleasedChange": false,
       "sha256": "c6c4b918bf3d5e4ceba6566d42632b0dd73dc45062361ab009a0e2a89ac48e29"
     },
@@ -262,7 +286,7 @@
       "path": "vendor/mobile/pdf-outline-detection.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-outline-detection.js",
-      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
+      "baseRevision": "66376146cc12a5033f0ffae5109ff1048cd4c2dc",
       "unreleasedChange": false,
       "sha256": "522db47da8000817e4b31f17ba26cba01c274472444a232af323e0d48e4697b0"
     },
@@ -270,7 +294,7 @@
       "path": "vendor/mobile/pdf-outline.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-outline.js",
-      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
+      "baseRevision": "66376146cc12a5033f0ffae5109ff1048cd4c2dc",
       "unreleasedChange": false,
       "sha256": "3c02768b8b06d2c56b9f7c74fb603a72549a7381215734364033361da31d0898"
     },
@@ -278,7 +302,7 @@
       "path": "vendor/mobile/pdf-paper.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-paper.js",
-      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
+      "baseRevision": "66376146cc12a5033f0ffae5109ff1048cd4c2dc",
       "unreleasedChange": false,
       "sha256": "d7eee63c6e525461f7b9df4badf3fc4e352f405920b0211532eb9af3b257b8f6"
     },
@@ -286,7 +310,7 @@
       "path": "vendor/mobile/pdf-speech/academic-speech.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-speech/academic-speech.js",
-      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
+      "baseRevision": "66376146cc12a5033f0ffae5109ff1048cd4c2dc",
       "unreleasedChange": false,
       "sha256": "5dd71928ee8f618a5d7f817bc9d913d782e13c138f94d1f27ea3e95b96ee37aa"
     },
@@ -294,7 +318,7 @@
       "path": "vendor/mobile/pdf-speech/math-collections.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-speech/math-collections.js",
-      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
+      "baseRevision": "66376146cc12a5033f0ffae5109ff1048cd4c2dc",
       "unreleasedChange": false,
       "sha256": "4701a9a993b1b24a5f80c08eed94323c2ba944ce9e595da5ea42b3e8e2df2ead"
     },
@@ -302,7 +326,7 @@
       "path": "vendor/mobile/pdf-speech/math-fractions.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-speech/math-fractions.js",
-      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
+      "baseRevision": "66376146cc12a5033f0ffae5109ff1048cd4c2dc",
       "unreleasedChange": false,
       "sha256": "fdedf32227de39e4f8cd2594fd75a510faa18e67ff2d0055e8f2d5ae631e2c8a"
     },
@@ -310,7 +334,7 @@
       "path": "vendor/mobile/pdf-speech/math-functions.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-speech/math-functions.js",
-      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
+      "baseRevision": "66376146cc12a5033f0ffae5109ff1048cd4c2dc",
       "unreleasedChange": false,
       "sha256": "94b284db90b6800e6fbfdc9e6edfb1deceba5927ebcaaf33801a1523ecfbc08b"
     },
@@ -318,7 +342,7 @@
       "path": "vendor/mobile/pdf-speech/math-symbols.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-speech/math-symbols.js",
-      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
+      "baseRevision": "66376146cc12a5033f0ffae5109ff1048cd4c2dc",
       "unreleasedChange": false,
       "sha256": "5cb2c0c661cbf66e6d3af2f76a12f06d696eac8a20d01d3cdab0cbcdde9b980d"
     },
@@ -326,7 +350,7 @@
       "path": "vendor/mobile/pdf-speech/math-variable-labels.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-speech/math-variable-labels.js",
-      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
+      "baseRevision": "66376146cc12a5033f0ffae5109ff1048cd4c2dc",
       "unreleasedChange": false,
       "sha256": "eb87750fc3b83c236b0d661cd7ac56b9a59ce86338dee5711f9f34e929b7913a"
     },
@@ -334,7 +358,7 @@
       "path": "vendor/mobile/pdf-speech/pdf-math-bars.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-speech/pdf-math-bars.js",
-      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
+      "baseRevision": "66376146cc12a5033f0ffae5109ff1048cd4c2dc",
       "unreleasedChange": false,
       "sha256": "ceefe5d7c0b31149abcdc600b93d628fb8777d4311eb55af941a02e50c38c037"
     },
@@ -342,7 +366,7 @@
       "path": "vendor/mobile/pdf-speech/pdf-math.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-speech/pdf-math.js",
-      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
+      "baseRevision": "66376146cc12a5033f0ffae5109ff1048cd4c2dc",
       "unreleasedChange": false,
       "sha256": "1f7ef37285a6a1f368f3e3b9aedfb2e305732b07b5bcef0e5b2352e0d5515bea"
     },
@@ -350,7 +374,7 @@
       "path": "vendor/mobile/pdf-speech/structured-math.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-speech/structured-math.js",
-      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
+      "baseRevision": "66376146cc12a5033f0ffae5109ff1048cd4c2dc",
       "unreleasedChange": false,
       "sha256": "1bbad0109328b453c2dc9c828b07b4ca2ec0611a644facd21218f0f741e5ffd2"
     },
@@ -358,7 +382,7 @@
       "path": "vendor/mobile/pdf-speech.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-speech.js",
-      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
+      "baseRevision": "66376146cc12a5033f0ffae5109ff1048cd4c2dc",
       "unreleasedChange": false,
       "sha256": "ec01f92962b290bf0ab203f7ac6baabda046847ece1189d229f62845fd670367"
     },
@@ -366,7 +390,7 @@
       "path": "vendor/mobile/preparation-pool.js",
       "repository": "note-reader-mobile",
       "source": "src/preparation-pool.js",
-      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
+      "baseRevision": "66376146cc12a5033f0ffae5109ff1048cd4c2dc",
       "unreleasedChange": false,
       "sha256": "4f7b7b73d9b18b0795fdf045379213199b9f12203d2b58945a68c9cd570f3d1c"
     },
@@ -374,7 +398,7 @@
       "path": "vendor/mobile/sentence-chunker.js",
       "repository": "note-reader-mobile",
       "source": "src/sentence-chunker.js",
-      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
+      "baseRevision": "66376146cc12a5033f0ffae5109ff1048cd4c2dc",
       "unreleasedChange": false,
       "sha256": "2079713cca17e0474bce1fb27bd63e31634a9b4d7fc4dcc876627e9896926a38"
     },
@@ -382,7 +406,7 @@
       "path": "vendor/mobile/speech-text.js",
       "repository": "note-reader-mobile",
       "source": "src/speech-text.js",
-      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
+      "baseRevision": "66376146cc12a5033f0ffae5109ff1048cd4c2dc",
       "unreleasedChange": false,
       "sha256": "4dfd20787d709be38a4129d3d29a2bbb9521ed9391e3f1bffe3b90281199f858"
     },
@@ -390,7 +414,7 @@
       "path": "test/pdf-golden-fixtures.cjs",
       "repository": "note-reader-core",
       "source": "test/pdf-golden-fixtures.cjs",
-      "baseRevision": "b725450c7a7cec989fcb27fe473ff4f2d7f34e38",
+      "baseRevision": "b6bf0b34330e203930ad7c9fe929562fc95a4de5",
       "unreleasedChange": false,
       "sha256": "7bde4d6ecc42a8e7f2c12debaa9a65c977452dbf7f9c5a160cc45f8eedf65f22"
     }

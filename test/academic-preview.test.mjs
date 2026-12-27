@@ -15,10 +15,10 @@ test('a passage slider commits once and discards a drag across a document change
 test('fixed examples use real queue options in both languages; verbose is independent',()=>{
   for(const lang of ['en','zh-CN']){
     const s={academic:true,mathLanguage:'auto',mathMode:'smart'};
-    const simple={...s,academicFunctionStyle:'compact',academicIntervalStyle:'range',academicTableRepeatHeaders:false};
+    const simple={...s,proseBrackets:'omit',academicFunctionStyle:'compact',academicIntervalStyle:'range',academicTableRepeatHeaders:false};
     const a=previewRows(s,lang),b=previewRows(simple,lang);
-    assert.equal(a.length,3);
-    for(let i=0;i<3;i++){assert.equal(a[i][0],b[i][0]);assert.notEqual(a[i][1],b[i][1]);}
+    assert.equal(a.length,4);
+    for(let i=0;i<4;i++){assert.equal(a[i][0],b[i][0]);assert.notEqual(a[i][1],b[i][1]);}
     assert.equal(previewRows({...s,mathMode:'all'},lang)[0][1],previewRows({...simple,mathMode:'all'},lang)[0][1]);
     assert.deepEqual(safePreferences({academicFunctionStyle:'compact',academicIntervalStyle:'invalid',key:'not stored'}),{academicFunctionStyle:'compact'});
   }

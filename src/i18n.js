@@ -57,6 +57,7 @@ const pairs = [
   ['不自动重试。密钥不写入文件或浏览器存储。服务还需允许浏览器跨域请求。', 'No automatic retry. Keys are never saved to files or browser storage. The service must permit browser cross-origin requests.'],
   ['清除密钥与授权', 'Clear key and consent'], ['阅读', 'Reading'], ['学术朗读模式', 'Academic reading'],
   ['公式', 'Formulas'], ['智能 · 保留简短变量', 'Smart: keep short variables'], ['跳过公式', 'Skip formulas'],
+  ['模型预设','Voice model'],['严格筛选端点','Strict endpoint filter'],['正文括号读法','Parentheses in prose'],['自然停顿','Natural pauses'],['保留原始标点','Keep punctuation'],['跳过括号及内容','Omit asides'],
   ['完整朗读', 'Read in full'], ['公式语言', 'Formula language'], ['跟随正文', 'Match document'], ['中文', 'Chinese'],
   ['深色外观', 'Dark appearance'], ['播放与缓存', 'Playback and cache'], ['定时停止', 'Sleep timer'],
   ['15 分钟', '15 minutes'], ['30 分钟', '30 minutes'], ['60 分钟', '60 minutes'], ['正文右键朗读菜单', 'Reading context menu'],

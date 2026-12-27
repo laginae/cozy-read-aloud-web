@@ -6,6 +6,7 @@ import core from '@laginae/note-reader-core';
 
 export function formulaOptions(settings, text) {
   return {
+    proseBrackets:settings.proseBrackets,
     academicMathMode: settings.academic ? settings.mathMode : "all",
     academicMathStyle: settings.mathMode === "all" ? "verbose" : "concise",
     academicFunctionStyle: settings.academicFunctionStyle === 'compact' ? 'compact' : 'of',

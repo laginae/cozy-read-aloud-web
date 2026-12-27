@@ -1,5 +1,6 @@
 import { AudioPreparation, PlaybackTimings, audioKey } from "./audio-preparation.js";
 import { ListeningPractice, missingAudio } from './practice-session.js';
+import catalog from '@laginae/note-reader-core/speech-catalog';
 export const ENDPOINT = "https://openrouter.ai/api/v1/audio/speech";
 export function onlineBody(text, settings) {
   if (!settings.consent || !settings.key?.trim())
@@ -14,7 +15,7 @@ export function onlineBody(text, settings) {
     voice: settings.onlineVoice.trim(),
     response_format: "mp3",
     speed: 1,
-    provider: { zdr: true, data_collection: "deny" },
+    provider: catalog.routerPolicy(settings.model.trim(),settings.strictSpeechRoutes),
   };
 }
 export async function requestAudio(text, settings, signal, fetcher = fetch, onphase = () => {}) {

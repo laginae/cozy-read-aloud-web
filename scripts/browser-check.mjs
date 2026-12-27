@@ -242,8 +242,9 @@ try {
   await page.locator('#function-style').selectOption('compact');
   await page.locator('#interval-style').selectOption('range');
   await page.locator('#table-repeat-headers').uncheck();
+  await page.locator('#prose-brackets').selectOption('omit');
   const previewAfter=await page.locator('#academic-preview dd').allTextContents();
-  assert.equal(previewAfter.length,3);previewAfter.forEach((value,i)=>assert.notEqual(value,previewBefore[i]));
+  assert.equal(previewAfter.length,4);previewAfter.forEach((value,i)=>assert.notEqual(value,previewBefore[i]));
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#scope').inputValue(),'selection');
   await page.getByRole("button", { name: "开始朗读", exact: true }).click();
@@ -359,6 +360,22 @@ try {
   await page
     .getByRole("textbox", { name: "API 密钥", exact: true })
     .fill("public-test-placeholder");
+  const publicRequests=[];
+  for(const url of ['https://openrouter.ai/api/v1/models?output_modalities=speech','https://openrouter.ai/api/v1/endpoints/zdr']){
+    await page.route(url.replace('?','\\?'),route=>{
+      const req=route.request();
+      publicRequests.push([req.method(),req.headers().authorization,req.postData()]);
+      const id='qwen/qwen3-tts-1.7b';
+      return route.fulfill({json:{data:url.endsWith('zdr')?[{model_id:id,tag:'deepinfra/us',status:0,safety_retention:false}]:[{id,supported_voices:['serena','vivian']}]},headers:{'access-control-allow-origin':'*'}});
+    });
+  }
+  await page.locator('#speech-refresh').click();
+  await page.waitForFunction(()=>!document.querySelector('#speech-refresh').disabled);
+  assert.deepEqual(publicRequests,[['GET',undefined,null],['GET',undefined,null]]);
+  await page.locator('#speech-model').selectOption('qwen/qwen3-tts-1.7b');
+  assert.equal(await page.locator('#online-voice').inputValue(),'serena');
+  await page.locator('#speech-model').selectOption('elevenlabs/eleven-multilingual-v2');
+  assert.equal(await page.locator('#online-consent').isChecked(),false);
   await page.locator("#online-consent").check();
   assert.equal(await page.locator("#prefetch").isChecked(), false);
   await page.getByRole("button", { name: "关闭设置" }).click();
@@ -387,6 +404,18 @@ try {
   await page.emulateMedia({reducedMotion:'reduce'});
   assert.equal(await cat.locator('.cozy-cat-earphones').evaluate(el=>getComputedStyle(el).animationName),'none');
   await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.locator('#practice-open').click();
+  await page.locator('.cozy-listen-dialog summary').first().click();
+  await style.selectOption('cat-full');
+  await page.locator('#cat-size').selectOption('64');
+  await page.locator('#cat-drag').check();
+  await page.locator('#practice-apply').click();
+  assert.equal((await cat.boundingBox()).width,64);
+  const startPet=await cat.boundingBox();
+  await page.mouse.move(startPet.x+25,startPet.y+25);
+  await page.mouse.down();await page.mouse.move(startPet.x-90,startPet.y-65,{steps:6});await page.mouse.up();
+  assert.ok((await cat.boundingBox()).x<startPet.x-60);
+  assert.equal(await cat.getAttribute('data-cat-phase'),'playing');
   await page.locator('#practice-open').click();
   await page.locator('.cozy-listen-dialog summary').first().click();
   await style.selectOption('cat-static');

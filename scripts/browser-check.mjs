@@ -411,6 +411,8 @@ try {
   await page.locator('#cat-drag').check();
   await page.locator('#practice-apply').click();
   assert.equal((await cat.boundingBox()).width,64);
+  assert.deepEqual(await cat.locator('.cozy-pet, .cozy-pet-portrait').evaluateAll(layers=>
+    layers.map(el=>[getComputedStyle(el).opacity,getComputedStyle(el).filter])),[['1','none'],['1','none']]);
   const startPet=await cat.boundingBox();
   await page.mouse.move(startPet.x+25,startPet.y+25);
   await page.mouse.down();await page.mouse.move(startPet.x-90,startPet.y-65,{steps:6});await page.mouse.up();

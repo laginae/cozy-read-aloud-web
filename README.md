@@ -14,7 +14,11 @@ Read Markdown, text-based PDFs, local HTML and plain text in your browser, witho
 
 Open **Listening tools** (repeat icon above the reader) to preview a PDF page or the selected text on your device. Select **Shadowing**, choose the repeats and pause, then press Play. For a whole selection loop, select the passage first. Up to three optional floating shortcuts can be enabled here. They stay hidden by default.
 
-**Listening tools → Floating shortcuts → Playback button** offers a static or animated orange cat. It can appear on its own or beside up to three shortcuts. The default is unchanged. The animated style respects reduced motion. Only the opt-in preferences feature remembers your choice across visits.
+**Listening tools → Floating shortcuts → Playback button** offers static and animated cat icons and a full-body cat. It can appear on its own or beside up to three shortcuts. The default is unchanged. The animated style respects reduced motion. Only the opt-in preferences feature remembers your choice across visits.
+
+<img src="docs/images/full-cat-demo.gif" width="336" alt="The orange cat listens, opens its eyes on pause, then rests on the book in light and dark themes">
+
+Light and dark backgrounds, with the playback indicator on the right. The demo shortens the wait. With rest enabled, the cat settles down after 30 seconds on pause.
 
 Shadowing is off by default and applies to one reading. New sentences may require extra initial requests. Repeats use the current in-memory audio cache; missing audio stops a loop instead of silently paying for it again. System speech uses the browser voice on each pass. Long sentences may be split. A preview never calls a voice service.
 

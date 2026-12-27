@@ -365,10 +365,37 @@ try {
   await page.locator('#practice-open').click();
   await page.locator('#practice-mode').selectOption('3');
   await page.locator('.cozy-listen-dialog summary').first().click();
+  const style=page.locator('#floating-button-style');
+  assert.equal(await style.inputValue(),'standard');
+  await style.selectOption('cat-animated');
+  assert.equal(await page.locator('.cozy-cat-sample svg').count(),1);
   await page.locator('#quick1').selectOption('locate');
   await page.locator('#practice-apply').click();
   await page.getByRole("button", { name: "开始朗读", exact: true }).click();
+  const cat=page.locator('.cozy-quick [data-tool=pause]');
   await page.locator('.cozy-quick [data-tool=locate]').click();
+  await page.locator('.cozy-quick [data-cat-phase=playing]').waitFor();
+  assert.equal(await cat.getAttribute('data-cozy-cat'),'cat-animated');
+  await cat.hover();
+  assert.equal(await cat.locator('.cozy-cat-action').evaluate(el=>getComputedStyle(el).opacity),'1');
+  await cat.click();
+  assert.equal(await cat.getAttribute('data-cat-phase'),'paused');
+  assert.equal(await cat.locator('.cozy-cat-earphones').evaluate(el=>getComputedStyle(el).animationName),'none');
+  await cat.click();
+  await page.locator('.cozy-quick [data-cat-phase=playing]').waitFor();
+  assert.equal(await cat.locator('.cozy-cat-earphones').evaluate(el=>getComputedStyle(el).animationName),'cozy-listen-beat');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  assert.equal(await cat.locator('.cozy-cat-earphones').evaluate(el=>getComputedStyle(el).animationName),'none');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.locator('#practice-open').click();
+  await page.locator('.cozy-listen-dialog summary').first().click();
+  await style.selectOption('cat-static');
+  await page.locator('#quick1').selectOption('');
+  await page.locator('#practice-apply').click();
+  assert.equal(await cat.getAttribute('data-cozy-cat'),'cat-static');
+  assert.equal(await page.locator('.cozy-quick button').count(),1);
+  assert.equal(await cat.locator('.cozy-cat-earphones').evaluate(el=>getComputedStyle(el).animationName),'none');
+  assert.equal(audioRequests.length,1);
   await page.locator('.cozy-practice-strip [data-tool=exit]').click();
   await page.waitForFunction(
     () => document.querySelector("#play-status").textContent === "正在朗读",
@@ -502,6 +529,7 @@ try {
   const preferences = await page.evaluate(() => JSON.parse(localStorage.getItem('cozy-reading-preferences-v1')));
   assert.equal(preferences.values.language, 'en');
   assert.equal(preferences.values.mathMode, 'skip');
+  assert.equal(preferences.values.floatingButtonStyle,'cat-static');
   assert.ok(!JSON.stringify(preferences).includes('public-test-placeholder'));
   assert.equal(preferences.values.consent, undefined);
   await page.getByRole('button', {name:'Close settings', exact:true}).click();

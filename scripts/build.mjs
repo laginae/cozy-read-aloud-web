@@ -30,6 +30,7 @@ for (const file of [
   "index.html",
   "styles.css",
   "listening-tools.css",
+  "cat-button.css",
   "pdf-text-layer.css",
   "manifest.webmanifest",
 ])

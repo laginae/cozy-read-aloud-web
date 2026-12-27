@@ -1,4 +1,5 @@
 import {createElement, Repeat, X, CircleStop, Pause, Play, Locate, StepBack, StepForward, FastForward, Repeat1} from "lucide";
+import cat from '../vendor/mobile/cat-button.js';
 import {queueBlocks} from "./speech-queue.js";
 
 const actions = {
@@ -42,7 +43,14 @@ export function listeningTools({anchor,reader,preferences={},save=()=>{},documen
   };
   const title=(el,action)=>{
     const [icon,zh,en]=actions[action];
-    if (el.toolIcon!==icon) {el.replaceChildren(createElement(icon));el.toolIcon=icon;}
+    let target=el;
+    if (el.parentElement===rail && el.dataset.tool==='pause') {
+      const phase=state()==='paused'?'paused':state()==='loading'?'loading':player().practice?.waiting?'resting':'playing';
+      target=cat.floatingIconTarget(el,preferences.floatingButtonStyle,phase);
+    }
+    if (target.toolIcon!==icon || !target.firstElementChild) {
+      target.replaceChildren(createElement(icon));target.toolIcon=icon;
+    }
     el.title=t(zh,en);el.setAttribute('aria-label',el.title);
   };
   const trigger = button(anchor.parentElement,'tools',open);
@@ -83,7 +91,9 @@ export function listeningTools({anchor,reader,preferences={},save=()=>{},documen
     trigger.setAttribute('aria-pressed',String(!!(on || armed)));
     strip.hidden=!on;
     const extras=[...new Set([1,2,3].map(i=>preferences['quick'+i]).filter(id=>Object.hasOwn(actions,id) && id!=='pause'))];
-    rail.hidden=!extras.length || !running();
+    const catOnly=!extras.length && cat.floatingStyle(preferences.floatingButtonStyle)!=='standard';
+    rail.classList.toggle('is-cat-only',catOnly);
+    rail.hidden=(!extras.length && !catOnly) || !running();
     if (!rail.hidden && rail.dataset.layout!==extras.join()) {
       rail.dataset.layout=extras.join();
       rail.replaceChildren();
@@ -130,6 +140,17 @@ export function listeningTools({anchor,reader,preferences={},save=()=>{},documen
       : t('仅本次。长句可能按小段练习。逐句合成可能增加首次请求；在线重播不重复合成。','One reading only. Long sentences may be split. Sentence preparation may add requests; online repeats reuse audio.');
     const extra=node('details',dialog);
     node('summary',extra).textContent=t('悬浮快捷按钮','Floating shortcuts');
+    const style=row(t('播放按钮样式','Playback button'),'floating-button-style',[
+      ['standard',t('标准图标（默认）','Standard icon (default)')],
+      ['cat-static',t('小橘猫 · 静态','Orange cat · Static')],
+      ['cat-animated',t('小橘猫 · 动态','Orange cat · Animated')],
+    ],cat.floatingStyle(preferences.floatingButtonStyle));
+    extra.append(style.parentElement);
+    const sample=node('span',style.parentElement,'cozy-cat-sample');
+    sample.setAttribute('aria-hidden','true');
+    style.before(sample);
+    style.onchange=()=>cat.floatingIconTarget(sample,style.value,'playing');
+    style.onchange();
     const slots=[1,2,3].map(i=>{
       const el=row(t('附加按钮 ','Action ')+i,'quick'+i,[['',t('不显示','Hidden')],
         ...['replay','locate','prev','next','stop','tools','skip','exit'].map(id=>[id,t(actions[id][1],actions[id][2])])],preferences['quick'+i]||'');
@@ -171,6 +192,7 @@ export function listeningTools({anchor,reader,preferences={},save=()=>{},documen
     apply.onclick=event=>{
       if(!event.isTrusted)return;
       if(doc!==documentForReading())return dialog.close();
+      preferences.floatingButtonStyle=cat.floatingStyle(style.value);
       slots.forEach((el,i)=>{preferences['quick'+(i+1)]=el.value;});
       save();
       if(!mode.disabled) {

@@ -1,5 +1,5 @@
 export const PREFERENCE_KEY = 'cozy-reading-preferences-v1';
-const enums = { language: ['zh-CN', 'en'], mathMode: ['smart', 'skip', 'all'], tableMode: ['smart', 'skip', 'all'],
+const enums = { floatingButtonStyle: ['standard', 'cat-static', 'cat-animated'], language: ['zh-CN', 'en'], mathMode: ['smart', 'skip', 'all'], tableMode: ['smart', 'skip', 'all'],
   academicFunctionStyle: ['of', 'compact'], academicIntervalStyle: ['precise', 'range'],
   mathLanguage: ['auto', 'chinese', 'english'], footnoteMode: ['body', 'inline', 'footnotes'] };
 for (const key of ['quick1','quick2','quick3']) enums[key]=['','prev','next','replay','locate','stop','skip','exit','tools'];

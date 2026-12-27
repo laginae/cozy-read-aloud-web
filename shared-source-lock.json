@@ -219,10 +219,18 @@
       "sha256": "7bde4d6ecc42a8e7f2c12debaa9a65c977452dbf7f9c5a160cc45f8eedf65f22"
     },
     {
+      "path": "vendor/mobile/cat-button.js",
+      "repository": "note-reader-mobile",
+      "source": "src/cat-button.js",
+      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
+      "unreleasedChange": false,
+      "sha256": "7dfa3bddcff941ecbf8b82838eb8b8dcd025d30460435b1e9d26c27cf1666d5e"
+    },
+    {
       "path": "vendor/mobile/LICENSE",
       "repository": "note-reader-mobile",
       "source": "LICENSE",
-      "baseRevision": "5a52d3fa9fb51298b9698d8e88845272f9c67342",
+      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
       "unreleasedChange": false,
       "sha256": "a9d2578d42f61df71a23238c9d2526fda8634a0bfed6bf08580de5a7f87edbbb"
     },
@@ -230,7 +238,7 @@
       "path": "vendor/mobile/pdf-footnotes.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-footnotes.js",
-      "baseRevision": "5a52d3fa9fb51298b9698d8e88845272f9c67342",
+      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
       "unreleasedChange": false,
       "sha256": "cd7ef93846f45e7a70490c01078f2e22d309724bda053dcbbea0222844e503dd"
     },
@@ -238,7 +246,7 @@
       "path": "vendor/mobile/pdf-headers.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-headers.js",
-      "baseRevision": "5a52d3fa9fb51298b9698d8e88845272f9c67342",
+      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
       "unreleasedChange": false,
       "sha256": "75d08ddc12846333143c3888925033b18f43a8b8495abe8fef0b67ac8332bea0"
     },
@@ -246,7 +254,7 @@
       "path": "vendor/mobile/pdf-numbered-displays.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-numbered-displays.js",
-      "baseRevision": "5a52d3fa9fb51298b9698d8e88845272f9c67342",
+      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
       "unreleasedChange": false,
       "sha256": "c6c4b918bf3d5e4ceba6566d42632b0dd73dc45062361ab009a0e2a89ac48e29"
     },
@@ -254,7 +262,7 @@
       "path": "vendor/mobile/pdf-outline-detection.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-outline-detection.js",
-      "baseRevision": "5a52d3fa9fb51298b9698d8e88845272f9c67342",
+      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
       "unreleasedChange": false,
       "sha256": "522db47da8000817e4b31f17ba26cba01c274472444a232af323e0d48e4697b0"
     },
@@ -262,7 +270,7 @@
       "path": "vendor/mobile/pdf-outline.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-outline.js",
-      "baseRevision": "5a52d3fa9fb51298b9698d8e88845272f9c67342",
+      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
       "unreleasedChange": false,
       "sha256": "3c02768b8b06d2c56b9f7c74fb603a72549a7381215734364033361da31d0898"
     },
@@ -270,7 +278,7 @@
       "path": "vendor/mobile/pdf-paper.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-paper.js",
-      "baseRevision": "5a52d3fa9fb51298b9698d8e88845272f9c67342",
+      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
       "unreleasedChange": false,
       "sha256": "d7eee63c6e525461f7b9df4badf3fc4e352f405920b0211532eb9af3b257b8f6"
     },
@@ -278,7 +286,7 @@
       "path": "vendor/mobile/pdf-speech/academic-speech.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-speech/academic-speech.js",
-      "baseRevision": "5a52d3fa9fb51298b9698d8e88845272f9c67342",
+      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
       "unreleasedChange": false,
       "sha256": "5dd71928ee8f618a5d7f817bc9d913d782e13c138f94d1f27ea3e95b96ee37aa"
     },
@@ -286,7 +294,7 @@
       "path": "vendor/mobile/pdf-speech/math-collections.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-speech/math-collections.js",
-      "baseRevision": "5a52d3fa9fb51298b9698d8e88845272f9c67342",
+      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
       "unreleasedChange": false,
       "sha256": "4701a9a993b1b24a5f80c08eed94323c2ba944ce9e595da5ea42b3e8e2df2ead"
     },
@@ -294,7 +302,7 @@
       "path": "vendor/mobile/pdf-speech/math-fractions.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-speech/math-fractions.js",
-      "baseRevision": "5a52d3fa9fb51298b9698d8e88845272f9c67342",
+      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
       "unreleasedChange": false,
       "sha256": "fdedf32227de39e4f8cd2594fd75a510faa18e67ff2d0055e8f2d5ae631e2c8a"
     },
@@ -302,7 +310,7 @@
       "path": "vendor/mobile/pdf-speech/math-functions.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-speech/math-functions.js",
-      "baseRevision": "5a52d3fa9fb51298b9698d8e88845272f9c67342",
+      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
       "unreleasedChange": false,
       "sha256": "94b284db90b6800e6fbfdc9e6edfb1deceba5927ebcaaf33801a1523ecfbc08b"
     },
@@ -310,7 +318,7 @@
       "path": "vendor/mobile/pdf-speech/math-symbols.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-speech/math-symbols.js",
-      "baseRevision": "5a52d3fa9fb51298b9698d8e88845272f9c67342",
+      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
       "unreleasedChange": false,
       "sha256": "5cb2c0c661cbf66e6d3af2f76a12f06d696eac8a20d01d3cdab0cbcdde9b980d"
     },
@@ -318,7 +326,7 @@
       "path": "vendor/mobile/pdf-speech/math-variable-labels.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-speech/math-variable-labels.js",
-      "baseRevision": "5a52d3fa9fb51298b9698d8e88845272f9c67342",
+      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
       "unreleasedChange": false,
       "sha256": "eb87750fc3b83c236b0d661cd7ac56b9a59ce86338dee5711f9f34e929b7913a"
     },
@@ -326,7 +334,7 @@
       "path": "vendor/mobile/pdf-speech/pdf-math-bars.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-speech/pdf-math-bars.js",
-      "baseRevision": "5a52d3fa9fb51298b9698d8e88845272f9c67342",
+      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
       "unreleasedChange": false,
       "sha256": "ceefe5d7c0b31149abcdc600b93d628fb8777d4311eb55af941a02e50c38c037"
     },
@@ -334,7 +342,7 @@
       "path": "vendor/mobile/pdf-speech/pdf-math.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-speech/pdf-math.js",
-      "baseRevision": "5a52d3fa9fb51298b9698d8e88845272f9c67342",
+      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
       "unreleasedChange": false,
       "sha256": "1f7ef37285a6a1f368f3e3b9aedfb2e305732b07b5bcef0e5b2352e0d5515bea"
     },
@@ -342,7 +350,7 @@
       "path": "vendor/mobile/pdf-speech/structured-math.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-speech/structured-math.js",
-      "baseRevision": "5a52d3fa9fb51298b9698d8e88845272f9c67342",
+      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
       "unreleasedChange": false,
       "sha256": "1bbad0109328b453c2dc9c828b07b4ca2ec0611a644facd21218f0f741e5ffd2"
     },
@@ -350,7 +358,7 @@
       "path": "vendor/mobile/pdf-speech.js",
       "repository": "note-reader-mobile",
       "source": "src/pdf-speech.js",
-      "baseRevision": "5a52d3fa9fb51298b9698d8e88845272f9c67342",
+      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
       "unreleasedChange": false,
       "sha256": "ec01f92962b290bf0ab203f7ac6baabda046847ece1189d229f62845fd670367"
     },
@@ -358,7 +366,7 @@
       "path": "vendor/mobile/preparation-pool.js",
       "repository": "note-reader-mobile",
       "source": "src/preparation-pool.js",
-      "baseRevision": "5a52d3fa9fb51298b9698d8e88845272f9c67342",
+      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
       "unreleasedChange": false,
       "sha256": "4f7b7b73d9b18b0795fdf045379213199b9f12203d2b58945a68c9cd570f3d1c"
     },
@@ -366,7 +374,7 @@
       "path": "vendor/mobile/sentence-chunker.js",
       "repository": "note-reader-mobile",
       "source": "src/sentence-chunker.js",
-      "baseRevision": "5a52d3fa9fb51298b9698d8e88845272f9c67342",
+      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
       "unreleasedChange": false,
       "sha256": "2079713cca17e0474bce1fb27bd63e31634a9b4d7fc4dcc876627e9896926a38"
     },
@@ -374,7 +382,7 @@
       "path": "vendor/mobile/speech-text.js",
       "repository": "note-reader-mobile",
       "source": "src/speech-text.js",
-      "baseRevision": "5a52d3fa9fb51298b9698d8e88845272f9c67342",
+      "baseRevision": "e6c260dc838c8de4899aa04d63135485deb3d282",
       "unreleasedChange": false,
       "sha256": "4dfd20787d709be38a4129d3d29a2bbb9521ed9391e3f1bffe3b90281199f858"
     },

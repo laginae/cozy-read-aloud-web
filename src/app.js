@@ -103,7 +103,7 @@ const settings = {
   skipHeaders: true,
   footnoteMode: "body",
 };
-for (const key of ["quick1","quick2","quick3","speed", "volume", "academic", "mathMode", "mathLanguage", "skipHeaders", "footnoteMode", 'tableMode', 'academicTableRepeatHeaders','academicFunctionStyle','academicIntervalStyle'])
+for (const key of ["quick1","quick2","quick3","floatingButtonStyle","speed", "volume", "academic", "mathMode", "mathLanguage", "skipHeaders", "footnoteMode", 'tableMode', 'academicTableRepeatHeaders','academicFunctionStyle','academicIntervalStyle'])
   if (saved[key] !== undefined) settings[key] = saved[key];
 const state = {
   docs: [],

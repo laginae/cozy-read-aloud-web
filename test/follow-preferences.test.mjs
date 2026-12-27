@@ -2,6 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { followTarget, followDelta } from '../src/follow.js';
 import { safePreferences, readPreferences, writePreferences } from '../src/preferences.js';
+test('only known floating button styles may persist',()=>{
+  for (const value of ['standard','cat-static','cat-animated']) {
+    assert.deepEqual(safePreferences({floatingButtonStyle:value}),{floatingButtonStyle:value});
+  }
+  assert.deepEqual(safePreferences({floatingButtonStyle:'invalid'}),{});
+});
+
 test('following respects source order across columns and page boundaries', () => {
   const lines = [{ left: 20, right: 200, top: 900, bottom: 920 }, { left: 320, right: 500, top: 20, bottom: 40 }, { left: 20, right: 200, top: 1300, bottom: 1320 }];
   assert.equal(followTarget(lines, 0).top, 900);

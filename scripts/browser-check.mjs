@@ -379,6 +379,10 @@ try {
   await page.locator('#speech-refresh').click();
   await page.waitForFunction(()=>!document.querySelector('#speech-refresh').disabled);
   assert.deepEqual(publicRequests,[['GET',undefined,null],['GET',undefined,null]]);
+  assert.equal(await page.locator('#speech-model').inputValue(), 'hexgrad/kokoro-82m');
+  assert.equal(await page.locator('#online-voice').inputValue(), 'bf_emma');
+  assert.equal(await page.locator('#sleep-timer').inputValue(), '0');
+  assert.equal(await page.locator('#volume-leveling').isChecked(), false);
   await page.locator('#speech-model').selectOption('qwen/qwen3-tts-1.7b');
   assert.equal(await page.locator('#online-voice').inputValue(),'serena');
   await page.locator('#speech-model').selectOption('elevenlabs/eleven-multilingual-v2');

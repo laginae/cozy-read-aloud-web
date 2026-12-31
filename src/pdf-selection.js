@@ -91,7 +91,7 @@ export function capturePdfSelection(doc, range) {
       if (end <= start || !selected.toString().trim()) continue;
       const itemIndex = Number(span.dataset.pdfItem),
         block = page.itemBlocks.get(itemIndex);
-      if (block === undefined)
+      if (block === undefined || page.items[itemIndex]?.str !== span.textContent)
         throw new Error("无法可靠定位此 PDF 选区，请重新选择较小范围。");
       const box = page.box.getBoundingClientRect();
       const rects = [...selected.getClientRects()]
@@ -144,10 +144,20 @@ export function selectedPdfBlocks(doc, snapshot, from = false) {
     throw new Error("PDF 选区已失效，请重新选择。");
   const first = snapshot.parts[0],
     chosen = new Map();
-  for (const part of snapshot.parts)
+  for (const part of snapshot.parts) {
+    const page = doc.blocks[part.block]?.pageData;
+    const item = page?.items[part.itemIndex];
+    if (!item || page.itemBlocks.get(part.itemIndex) !== part.block ||
+        !Number.isInteger(part.start) || !Number.isInteger(part.end) ||
+        part.start < 0 || part.start >= part.end || part.end > item.str.length)
+      throw new Error("PDF 选区已失效，请重新选择。");
     chosen.set(`${part.block}:${part.itemIndex}`, part);
+  }
   return doc.blocks.flatMap((block, index) => {
     if (from && index < first.block) return [];
+    // Only the starting block is clipped. Later blocks retain layout, table
+    // boundaries and line rectangles for the normal page filters.
+    if (from && index > first.block) return [{ ...block, index }];
     const runs = [];
     let reached = index > first.block;
     for (const run of block.runs) {
@@ -182,6 +192,7 @@ export function selectedPdfBlocks(doc, snapshot, from = false) {
       lastLine = run.lineIndex;
     }
     raw = raw.replace(/([A-Za-z])-\s*\n\s*(?=[a-z])/g, '$1');
-    return [{ ...block, index, raw, rects: runs.flatMap((r) => r.rects) }];
+    const lines = [...new Set(runs.map(run => block.lines[run.lineIndex]))];
+    return [{ ...block, index, raw, lines, explicitSelection: true, rects: runs.flatMap((r) => r.rects) }];
   });
 }

@@ -8,6 +8,8 @@ Read Markdown, text-based PDFs, local HTML and plain text in your browser, witho
 
 By **CozyCat Contributors** · formerly **Cozy Read Aloud Web**
 
+**[0.8.0](RELEASE-0.8.0.md)** · Stop at a chapter boundary, keep hidden Markdown comments out of the outline and speech queue, and cancel online reading by revoking consent. Text already sent cannot be recalled.
+
 **Full-body orange cat.** Choose the pet under Listening tools → Floating shortcuts to set size, motion, dragging and rest. In settings, preview natural pauses in prose or choose to keep punctuation or skip asides. Omitting asides can remove important information.
 
 **OpenRouter.** Five additional presets: Qwen3 TTS, Chatterbox, Voxtral, Inworld and MAI-Voice 2.1. Refresh uses public metadata only, without keys or text. Strict filtering needs a fresh catalog (one hour). In [privacy settings](https://openrouter.ai/settings/privacy), choose ZDR only for both groups and disable content logging and sharing. [No training does not mean zero retention](https://openrouter.ai/docs/guides/features/zdr).
@@ -41,7 +43,7 @@ Use the language icon in the top toolbar to switch between English and Simplifie
 - PDF first-page preview while later pages are extracted. Reading and export wait for the complete document; Stop discards the unfinished import.
 - Conservative repeated-header/footer filtering and body/footnotes/both modes. Explicit selection-only reading retains chosen headers and footnotes.
 - Source-ordered following within long passages and across columns/pages. Online audio uses approximate position from elapsed audio, not word timestamps; browser speech uses boundary events when available. Manual scrolling suspends following for four seconds.
-- Pause, resume, stop, previous/next segment, speed, volume and a sleep timer.
+- Pause, resume, skip, adjust speed or volume, and stop after 15, 30 or 60 minutes or at the end of a chapter. Without a mapped heading, playback stops after the current segment. Optional leveling only attenuates loud online audio and never changes exports.
 - PDF zoom, text size and dark appearance. Responsive desktop, tablet and phone layouts.
 - Academic formula cleanup reuses the existing plugin algorithms. Complex PDF fonts/layouts can still require correction.
 - Optional OpenRouter speech with explicit consent, in-memory credentials, mandatory ZDR routing and bounded session audio caching.

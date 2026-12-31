@@ -1,14 +1,13 @@
 import { marked } from "marked";
 import DOMPurify from "dompurify";
 import core from "@laginae/note-reader-core";
-import speechText from "../vendor/mobile/speech-text.js";
-import chunker from "../vendor/mobile/sentence-chunker.js";
+import markdownSyntax from "@laginae/note-reader-core/markdown-syntax";
 import pdfMath from "../vendor/mobile/pdf-speech/pdf-math.js";
 import pdfBars from "../vendor/mobile/pdf-speech/pdf-math-bars.js";
-import { inferPdfChapters } from "./pdf-chapters.js";
+import { inferPdfChapters, resolvePdfBookmarks } from "./pdf-chapters.js";
 export { outlineTarget } from "./pdf-chapters.js";
 import { mapPdfItems, selectedPdfBlocks, singleItemLayout } from "./pdf-selection.js";
-import { formulaOptions, queueBlocks } from "./speech-queue.js";
+import { queueBlocks } from "./speech-queue.js";
 import { readTableData, rangeReadingText } from './table-data.js';
 import { loadPdfRuntime } from "./pdf-runtime.js";
 import { awaitActive, countPdfText, throwIfAborted } from "./import-lifecycle.js";
@@ -46,6 +45,7 @@ const tags = [
   "hr",
   "br",
   "table",
+  "caption",
   "thead",
   "tbody",
   "tr",
@@ -61,9 +61,35 @@ export function viewportRectangle(viewport, rect) {
   ];
 }
 export const SAMPLE = `# 清晨散步\n\n把脚步放慢一些，日常也会露出新的轮廓。\n\n## 出门之前\n\n清晨的街道还很安静。窗外的光落在桌面上，一杯热茶正慢慢散去水汽。今天没有需要赶上的车，也没有必须走完的路线。穿上一双舒服的鞋，就可以出门了。\n\n沿着熟悉的小路走，先不急着寻找目的地。看看路边的树影，听听远处传来的声音。有时候，注意一件很小的事，就足以让心情发生变化。\n\n## 在河边停一会儿\n\n河水把天空的颜色带到桥下。有人扶着栏杆看水，有人坐在长椅上读书。每个人都拥有自己的速度，我们不必把一天走成同一种节奏。\n\n> 停下来并不是错过，而是给正在发生的事留一点空间。\n\n继续向前时，可以换一条没走过的路。一家刚开门的小店，一扇贴着手写便签的窗，都可能成为今天记住的片段。\n\n## 带着发现回家\n\n回程的路并不比来时更短，但熟悉的景色似乎有了不同的层次。把刚才看到的一两件事写下来，不必写得完整，也不必找到结论。\n\n日子里的片刻安静，不需要特别的准备。下次走出门时，也许可以把手机留在口袋里，再多看一眼身边的世界。`;
+// Mask the complete source before Marked can split a comment into separate
+// headings, tables or paragraphs. Never keep the unmasked text on the document.
+export function markdownHtml(source) {
+  const masked = markdownSyntax.maskMarkdownNonSpeech(source, { preserveCode: true });
+  // A hidden prefix must not turn the visible tail into indented code.
+  // End only synthetic indentation, without shifting later UTF-16 offsets.
+  const visible = masked.replace(/^[ \t]{4,}(?=\S)/gm, (indent, offset) =>
+    source.startsWith(indent, offset) ? indent : indent.slice(0, -1) + "\n");
+  let marker = "\uE000";
+  while (visible.includes(marker)) marker += marker;
+  // Marked consumes \(...\), interprets underscores and splits table pipes.
+  const formulas = [];
+  let input = "", cursor = 0;
+  for (const { start, end } of markdownSyntax.mathRanges(visible)) {
+    input += visible.slice(cursor, start) + marker + formulas.length + marker;
+    formulas.push(visible.slice(start, end));
+    cursor = end;
+  }
+  input += visible.slice(cursor);
+  // Keep footnote bodies out of Marked's reference-link definitions.
+  input = input.replace(/^( {0,3})\[(?=\^[^\s\[\]]{1,128}\]:)/gm, "$1&#91;");
+  const html = marked.parse(input, { gfm: true, breaks: false });
+  return html.replace(new RegExp(marker + "(\\d+)" + marker, "g"), (token, id) =>
+    formulas[id]?.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;").replaceAll("'", "&#39;") ?? token);
+}
 export function sanitizedFragment(source, markdown = false) {
   return DOMPurify.sanitize(
-    markdown ? marked.parse(source, { gfm: true, breaks: false }) : source,
+    markdown ? markdownHtml(source) : source,
     {
       ALLOWED_TAGS: tags,
       ALLOWED_ATTR: [],
@@ -88,12 +114,25 @@ export function sanitizedFragment(source, markdown = false) {
     },
   );
 }
+function markdownReadingText(element) {
+  if (!element.querySelector("code")) return element.textContent.trim();
+  const copy = element.cloneNode(true);
+  for (const code of copy.querySelectorAll("code")) {
+    const text = code.textContent;
+    let width = 1;
+    for (const run of text.matchAll(/\x60+/g)) width = Math.max(width, run[0].length + 1);
+    const ticks = "\x60".repeat(width);
+    code.textContent = ticks + text + ticks;
+  }
+  return copy.textContent.trim();
+}
 export function textDocument(source, name = "未命名文字", kind = "md") {
+  if (kind === "markdown") kind = "md";
   if (source.length > 250000)
     throw new Error("文本超过 250,000 字符，请分成较小文件。");
   const root = document.createElement("article");
   root.className = "prose";
-  if (kind === "txt") {
+  if (kind === "txt" || kind === "ocr") {
     for (const text of source.split(/\n\s*\n/)) {
       const p = document.createElement("p");
       p.textContent = text;
@@ -123,7 +162,8 @@ export function textDocument(source, name = "未命名文字", kind = "md") {
     }
     flush();
   }
-  const tables = new Map([...root.querySelectorAll('table')].map(table => [table, readTableData(table)]).filter(([, data]) => data));
+  const readText = kind === "md" ? markdownReadingText : undefined;
+  const tables = new Map([...root.querySelectorAll('table')].map(table => [table, readTableData(table, { readText })]).filter(([, data]) => data));
   let elements = [...root.querySelectorAll(selector + ',table')].filter(
     el => tables.has(el) || (!tables.has(el.closest('table')) && !el.querySelector(selector) && el.textContent.trim()),
   );
@@ -137,16 +177,18 @@ export function textDocument(source, name = "未命名文字", kind = "md") {
     blocks = elements.map((el, i) => {
       el.classList.add("read-block");
       el.dataset.block = String(i);
+      const code = el.tagName === "PRE";
+      const raw = readText && !code ? readText(el) : el.textContent.trim();
       return {
-        raw: el.textContent.trim(),
+        raw: kind === "md" && el.closest("blockquote") ? raw.replace(/^\[![\w-]+\][+-]?[ \t]*/, "") : raw,
         el,
-        kind: tables.has(el) ? 'table' : el.tagName === "PRE" ? "code" : "text",
+        kind: tables.has(el) ? 'table' : code ? "code" : "text",
         ...(tables.has(el) ? { table: tables.get(el) } : {}),
       };
     });
   const outline = blocks.flatMap((b, i) =>
     /^H[1-6]$/.test(b.el.tagName)
-      ? [{ title: b.raw, level: Number(b.el.tagName[1]), block: i, el: b.el }]
+      ? [{ title: b.el.textContent.trim().replace(/\s+/g, " "), level: Number(b.el.tagName[1]), block: i, el: b.el }]
       : [],
   );
   return {
@@ -165,42 +207,60 @@ export function selectionQueue(doc, snapshot, settings, from = false) {
   if (doc.complete === false) throw new Error("PDF 仍在解析，请等待完成后朗读。");
   if (!snapshot?.text?.trim()) throw new Error("请先在正文中选中文字。");
   if (doc.kind === "pdf")
-    return queueBlocks(doc, selectedPdfBlocks(doc, snapshot, from).map((block, index) => ({
-      ...block, explicitSelection: !from || index === 0,
-    })), settings);
-  const range = snapshot.range,
-    indices = doc.blocks.flatMap((b, i) =>
-      range.intersectsNode(b.el) ? [i] : [],
-    );
-  if (!indices.length) throw new Error("选区已失效，请重新选择。");
+    return queueBlocks(doc, selectedPdfBlocks(doc, snapshot, from), settings);
+  const range = snapshot.range;
+  if (!range || range.collapsed || !doc.root.contains(range.startContainer) ||
+      !doc.root.contains(range.endContainer) || (snapshot.docId != null && snapshot.docId !== doc.id))
+    throw new Error("选区已失效，请重新选择。");
   const selected = [];
-  for (const i of indices) {
-    const b = doc.blocks[i],
-      part = document.createRange();
+  for (const [i, b] of doc.blocks.entries()) {
+    if (!range.intersectsNode(b.el)) continue;
+    const part = b.el.ownerDocument.createRange();
     part.selectNodeContents(b.el);
     if (b.el.contains(range.startContainer))
       part.setStart(range.startContainer, range.startOffset);
     if (b.el.contains(range.endContainer))
       part.setEnd(range.endContainer, range.endOffset);
-    selected.push({ raw: rangeReadingText(part), index: i, explicitSelection: true });
+    if (!part.toString().trim()) continue;
+    if (from) part.setEnd(b.el, b.el.childNodes.length);
+    const prefix = part.cloneRange();
+    prefix.setStart(b.el, 0);
+    prefix.setEnd(part.startContainer, part.startOffset);
+    const length = Math.max(1, b.el.textContent.length), start = prefix.toString().length;
+    const common = part.commonAncestorContainer;
+    const inlineCode = (common.nodeType === 1 ? common : common.parentElement)?.closest("code");
+    const raw = doc.kind === "md" && !b.table && !inlineCode
+      ? markdownReadingText(part.cloneContents()) : rangeReadingText(part);
+    selected.push({ raw, index: i, explicitSelection: true, literal: !!inlineCode || b.kind === "code",
+      sourceStart: start / length, sourceEnd: (start + part.toString().length) / length });
+    if (from) {
+      for (let j = i + 1; j < doc.blocks.length; j++) selected.push({ ...doc.blocks[j], index: j });
+      break;
+    }
   }
-  if (from) {
-    const first = indices[0],
-      b = doc.blocks[first],
-      part = document.createRange();
-    part.selectNodeContents(b.el);
-    if (b.el.contains(range.startContainer))
-      part.setStart(range.startContainer, range.startOffset);
-    selected.splice(
-      0,
-      selected.length,
-      { raw: rangeReadingText(part), index: first, explicitSelection: true },
-      ...doc.blocks
-        .slice(first + 1)
-        .map((b, j) => ({ ...b, index: first + 1 + j })),
-    );
-  }
+  if (!selected.length) throw new Error("选区已失效，请重新选择。");
   return queueBlocks(doc, selected, settings);
+}
+// Keep only text/geometry, not PDF.js operator lists (which may contain images).
+// The table settings can still be changed after the document has loaded.
+export function pdfPageLayout(items, viewport, pageNumber, base, operators, OPS) {
+  const evidence = operators && core.pdfPageBounds(viewport) ? core.pdfDrawingEvidence(operators, OPS) : null;
+  const layout = pdfFootnotes.markFootnotes(base, items, viewport, pageNumber, evidence?.rules);
+  if (!evidence) return { layout };
+  const bars = pdfBars.pdfBarOffsets(items, operators, OPS, evidence);
+  if (!core.needsGraphics(layout)) return { layout, bars };
+  const marks = (academicTableMode, academicTableRepeatHeaders) => core.paperChanges(
+    layout, items, operators, OPS, { academicTableMode, academicTableRepeatHeaders }, evidence);
+  const paper = marks("all", true);
+  if ([...paper.values()].some(mark => mark.kind === "table")) {
+    const once = marks("all", false), smart = marks("smart", true);
+    for (const [line, mark] of paper) {
+      if (mark.kind !== "table") continue;
+      mark.once = once.get(line)?.text ?? mark.text;
+      mark.skipSmart = smart.get(line)?.text === "";
+    }
+  }
+  return { layout, bars, paper };
 }
 export async function readFile(file, signal, onprogress = () => {}, onpreview = () => {}) {
   throwIfAborted(signal);
@@ -269,16 +329,18 @@ export async function readFile(file, signal, onprogress = () => {}, onpreview = 
         content = await awaitActive(signal, () => page.getTextContent()),
         viewport = page.getViewport({ scale: 1 });
       characters = countPdfText(content.items, characters);
-      const layout = pdfFootnotes.markFootnotes(singleItemLayout(core.separateAbstract(core.extractPdfTextLayout(content.items, { viewport }),content.items), content.items), content.items, viewport, number);
-      let bars, figures;
-      if (OPS && page.getOperatorList && (core.needsGraphics(layout) || content.items.some(i=>/[\u{1d400}-\u{1d7ff}]/u.test(i.str)))) {
+      const base = singleItemLayout(core.separateAbstract(core.extractPdfTextLayout(content.items, { viewport }), content.items), content.items);
+      let data;
+      if (OPS && page.getOperatorList && core.pdfPageBounds(viewport) &&
+          (core.needsGraphics(base) || pdfFootnotes.needsFootnoteRules(base, viewport, number) ||
+           content.items.some(i => /[\u{1d400}-\u{1d7ff}]/u.test(i.str)))) {
         try {
-          const operators=await awaitActive(signal,()=>page.getOperatorList());
-          bars=pdfBars.pdfBarOffsets(content.items,operators,OPS);
-          figures=new Set([...core.paperChanges(layout,content.items,operators,OPS,{})].filter(([,m])=>m.kind==='figure').map(([line])=>line));
+          const operators = await awaitActive(signal, () => page.getOperatorList());
+          data = pdfPageLayout(content.items, viewport, number, base, operators, OPS);
         }
         catch(error) { if (error.name==='AbortError') throw error; }
       }
+      const { layout, bars, paper } = data || pdfPageLayout(content.items, viewport, number, base);
       const fonts = pdfMath.pdfFontNames(page, content.items);
       const pageData = {
         pageNumber: number,
@@ -286,8 +348,7 @@ export async function readFile(file, signal, onprogress = () => {}, onpreview = 
         text: layout.text,
         layout,
         items: content.items,
-        fonts, figures,
-        bars,
+        fonts, paper, bars,
         edgeCandidates: pdfHeaders.edgeCandidates(layout, content.items, viewport),
       };
       doc.pages.push(pageData);
@@ -310,6 +371,7 @@ export async function readFile(file, signal, onprogress = () => {}, onpreview = 
           .filter((n) => n > 0)
           .sort((a, b) => a - b),
         lineHeight = sizes[Math.floor(sizes.length / 2)] || 12;
+      const edges = new Set(pageData.edgeCandidates.map(candidate => layout.lines[candidate.index]));
       let group = [];
       const flush = () => {
         if (!group.length) return;
@@ -319,25 +381,31 @@ export async function readFile(file, signal, onprogress = () => {}, onpreview = 
           raw: lines
             .map((l) => l.text)
             .join("\n")
-            .replace(/([a-z])-\n(?=[a-z])/g, "$1")
-            .replace(/\n/g, " "),
+            .replace(/([A-Za-z])-\n(?=[a-z])/g, "$1"),
           pageData,
           page: number,
           el: box,
           lines,
           rects: lines.map((l) => [
             l.xMin,
-            l.y - lineHeight * 0.2,
+            l.y - (l.height || lineHeight) * 0.2,
             l.xMax,
-            l.y + lineHeight,
+            l.y + (l.height || lineHeight),
           ]),
         });
       };
       for (const line of layout.lines) {
         const previous = group.at(-1);
+        const table = paper?.get(line)?.source;
+        if (table) {
+          if (paper.get(previous)?.source !== table) flush();
+          group.push(line);
+          continue;
+        }
         if (
           previous &&
-          (previous.footnote !== line.footnote ||
+          (paper?.get(previous)?.source || edges.has(previous) || edges.has(line) ||
+            previous.footnote !== line.footnote ||
             Math.abs(previous.xMin - line.xMin) > 50 ||
             previous.y - line.y > lineHeight * 2 ||
             line.y > previous.y + lineHeight)
@@ -357,6 +425,7 @@ export async function readFile(file, signal, onprogress = () => {}, onpreview = 
       pageData.content = content;
       pageData.page = page;
       doc.outline.push({
+        pageShortcut: true,
         title: `第 ${number} 页`,
         level: 1,
         block: Math.max(
@@ -372,52 +441,15 @@ export async function readFile(file, signal, onprogress = () => {}, onpreview = 
     }
     if (!doc.blocks.some((b) => b.raw.trim()))
       throw new Error("此 PDF 没有可提取文字，可能需要先进行 OCR。");
-    const bookmarks = await awaitActive(signal, () => pdf.getOutline());
-    let hasBookmarks=false;
-    if (bookmarks?.length) {
-      const items = [];
-      const visit = async (nodes, level = 1) => {
-        for (const node of nodes.slice(0, 300)) {
-          throwIfAborted(signal);
-          try {
-            const dest =
-              typeof node.dest === "string"
-                ? await awaitActive(signal, () => pdf.getDestination(node.dest))
-                : node.dest;
-            if (dest) {
-              const pageIndex =
-                typeof dest[0] === "object"
-                  ? await awaitActive(signal, () => pdf.getPageIndex(dest[0]))
-                  : dest[0];
-              const data = doc.pages[pageIndex];
-              if (data)
-                items.push({
-                  title: node.title,
-                  level: Math.min(level, 4),
-                  block: Math.max(
-                    0,
-                    doc.blocks.findIndex((b) => b.page === pageIndex + 1),
-                  ),
-                  el: data.box,
-                });
-            }
-          } catch (error) {
-            if (error.name === "AbortError") throw error;
-          }
-          if (node.items?.length && level < 4)
-            await visit(node.items, level + 1);
-        }
-      };
-      await visit(bookmarks);
-      if (items.length) { doc.outline = items; hasBookmarks=true; }
-    }
-    if(!hasBookmarks){const inferred=inferPdfChapters(doc);if(inferred.length)doc.outline=inferred;}
     const repeated = pdfHeaders.recurringEdges(doc.pages);
     for (const page of doc.pages) {
       const filtered = pdfHeaders.filterPageHeaders(page, repeated);
       const retained = new Set(filtered.layout.lines);
       for (const line of page.layout.lines) line.runningHeader = !retained.has(line);
     }
+    const bookmarks = await awaitActive(signal, () => resolvePdfBookmarks(pdf, signal));
+    const chapters = inferPdfChapters(doc, bookmarks);
+    if (chapters.length) doc.outline = chapters;
     doc.complete = true;
     throwIfAborted(signal);
     return doc;

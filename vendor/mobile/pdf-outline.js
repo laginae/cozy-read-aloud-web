@@ -17,7 +17,7 @@ function indexedPages(pages) {
       if (offset >= 0) cursor = offset + needle.length;
       return { ...line, offset };
     });
-    return { ...page, layout: { ...page.layout, lines } };
+    return { ...page, layout: require('./pdf-footnotes').indexFootnotes({ ...page.layout, lines }) };
   });
 }
 
@@ -51,8 +51,10 @@ async function resolvePdfBookmarks(pdf, isCancelled = () => false) {
     }
   }
   let roots;
+  check();
   try { roots = await pdf.getOutline?.(); } catch { check(); return []; }
   await visit(roots, 1);
+  check();
   return entries;
 }
 
@@ -73,7 +75,7 @@ function buildPdfOutline(rawPages, bookmarks = []) {
     if (!line && Number.isFinite(entry.y) && !page.layout.rotated) {
       const distance = (candidate) => Math.abs(candidate.y - entry.y)
         + (Number.isFinite(entry.x) ? Math.abs(candidate.xMin - entry.x) * .35 : 0);
-      line = [...lines].sort((a, b) => distance(a) - distance(b))[0];
+      line = lines.reduce((best,candidate)=>!best || distance(candidate)<distance(best) ? candidate : best,null);
     }
     const prefix = line?.text.match(NUMBERED)?.[1];
     return [{ ...entry, title: prefix && !NUMBERED.test(entry.title) && matches.length === 1 ? `${prefix} ${entry.title}` : entry.title,

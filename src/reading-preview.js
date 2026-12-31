@@ -1,7 +1,8 @@
 import examples from '@laginae/note-reader-core/academic-preview';
 
 export function previewRows(settings, language, format) {
-  return examples.academicPreviewSamples(language).map(([label,sample]) => [label, format(sample,settings) || (language === 'en' ? '(omitted)' : '（略过）')]);
+  const zh = /^(?:chinese|zh(?:[-_].*)?)$/i.test(language);
+  return examples.academicPreviewSamples(language).map(([label,sample]) => [label, format(sample,settings) || (zh ? '（略过）' : '(omitted)')]);
 }
 
 export function bindReadingPreview(box, getSettings, getLanguage, format) {

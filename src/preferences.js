@@ -3,7 +3,7 @@ const enums = { catMotion:['off','gentle','lively'], catSize:[48,64,80],proseBra
   academicFunctionStyle: ['of', 'compact'], academicIntervalStyle: ['precise', 'range'],
   mathLanguage: ['auto', 'chinese', 'english'], footnoteMode: ['body', 'inline', 'footnotes'] };
 for (const key of ['quick1','quick2','quick3']) enums[key]=['','prev','next','replay','locate','stop','skip','exit','tools'];
-const booleans = ['catSleep','catDrag','academic', 'skipHeaders', 'highlight', 'follow', 'dark', 'contextMenu', 'academicTableRepeatHeaders'];
+const booleans = ['catSleep','catDrag','academic', 'skipHeaders', 'highlight', 'follow', 'dark', 'contextMenu', 'academicTableRepeatHeaders', 'volumeLeveling'];
 export function safePreferences(input = {}) {
   const out = {};
   for (const [key, options] of Object.entries(enums)) if (options.includes(input[key])) out[key] = input[key];

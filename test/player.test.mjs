@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import catalog from "@laginae/note-reader-core/speech-catalog";
 import {
   ReaderPlayer,
   onlineBody,
@@ -52,6 +53,10 @@ test("online requests require explicit consent and bounded input", async () => {
   };
   for (const settings of [
     { ...online(), consent: false },
+    { ...online(), consent: "false" },
+    { ...online(), engine: "system" },
+    { ...online(), strictSpeechRoutes: "true" },
+    { ...online(), key: "example\ntwo" },
     { ...online(), key: "" },
   ])
     await assert.rejects(
@@ -64,6 +69,30 @@ test("online requests require explicit consent and bounded input", async () => {
     );
   assert.throws(() => onlineBody("x".repeat(501), online()));
   assert.equal(calls, 0);
+});
+test("core default model and voice keep ZDR; missing strict routes never fall back", () => {
+  const { model, voice } = catalog.ROUTER_DEFAULT;
+  const settings = { ...online(), model, onlineVoice: voice };
+  const body = onlineBody("Sample.", settings);
+  assert.equal(body.model, "hexgrad/kokoro-82m");
+  assert.equal(body.voice, "bf_emma");
+  assert.deepEqual(body.provider, { zdr: true, data_collection: "deny" });
+  assert.throws(() => onlineBody("Sample.", { ...settings, strictSpeechRoutes: true }), /Strict/);
+});
+test("cancelled requests neither dispatch nor wait for a stalled response stream", async () => {
+  let calls = 0, cancelled = false;
+  const fetcher = async () => {
+    calls++;
+    return new Response(new ReadableStream({ cancel() { cancelled = true; } }),
+      { headers: { "content-type": "audio/mpeg" } });
+  };
+  await assert.rejects(requestAudio("Sample.", online(), AbortSignal.abort(), fetcher), { name: "AbortError" });
+  const controller = new AbortController();
+  const pending = requestAudio("Sample.", online(), controller.signal, fetcher,
+    () => queueMicrotask(() => controller.abort()));
+  await assert.rejects(pending, { name: "AbortError" });
+  assert.equal(calls, 1);
+  assert.equal(cancelled, true);
 });
 test("only fixed HTTPS endpoint is used, with ZDR, no cookies or redirects", async () => {
   let captured;

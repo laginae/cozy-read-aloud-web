@@ -46,4 +46,11 @@ function catalogInfo(model,zh) {
     ? '。ZDR 请求仍受账户设置影响。若不接受安全留存，请在 OpenRouter 隐私设置中为 Google 和其他模型组都选 ZDR only，并关闭输入输出日志与数据共享。'
     : '. ZDR requests follow account settings. To exclude safety retention, select ZDR only for Google and other models in OpenRouter privacy settings. Disable input/output logging and sharing.');
 }
-module.exports={refreshPublic,catalogChoices,catalogInfo};
+async function renewStrictCatalog() {
+  if (catalog.currentCatalog()) return;
+  if (catalog.wasRefreshed()) {
+    try { await refreshPublic(); return; } catch { /* no less restrictive fallback */ }
+  }
+  throw new Error('Strict route unavailable. Refresh the catalog in settings. / 请先在设置中刷新严格路由目录。');
+}
+module.exports={refreshPublic,catalogChoices,catalogInfo,renewStrictCatalog};

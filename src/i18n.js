@@ -60,6 +60,8 @@ const pairs = [
   ['模型预设','Voice model'],['严格筛选端点','Strict endpoint filter'],['正文括号读法','Parentheses in prose'],['自然停顿','Natural pauses'],['保留原始标点','Keep punctuation'],['跳过括号及内容','Omit asides'],
   ['完整朗读', 'Read in full'], ['公式语言', 'Formula language'], ['跟随正文', 'Match document'], ['中文', 'Chinese'],
   ['深色外观', 'Dark appearance'], ['播放与缓存', 'Playback and cache'], ['定时停止', 'Sleep timer'],
+  ['本章结束（无目录时本段）', 'End of chapter or segment'],
+  ['在线音量均衡（下一段生效）', 'Level online audio from the next segment'],
   ['15 分钟', '15 minutes'], ['30 分钟', '30 minutes'], ['60 分钟', '60 minutes'], ['正文右键朗读菜单', 'Reading context menu'],
   ['在线语音提前准备下一段', 'Prepare the next online passage'], ['下载等待时间摘要', 'Download timing summary'],
   ['停止并清理播放缓存', 'Stop and clear audio cache'],

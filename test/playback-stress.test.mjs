@@ -49,6 +49,71 @@ test('changed authorization and hidden pages cannot accept late audio or send ne
  p.stop();p.clearCache();
 });
 
+test('revocation cancels prefetch even if the same settings are restored before it settles',async()=>{
+ const pending=[];
+ const {p,settings,audios}=fixture(true,(_,init)=>new Promise(resolve=>pending.push({resolve,signal:init.signal})));
+ const first=p.start();await tick();pending[0].resolve(response());await first;await tick();
+ const old=p.audio;
+ assert.equal(pending.length,2);
+ settings.consent=false;p.invalidateOnline();
+ assert.equal(pending[1].signal.aborted,true);
+ assert.equal(p.cache.size,0);
+ settings.consent=true;settings.prefetch=false;
+ const again=p.start(1);await tick();
+ pending[1].resolve(response());await tick();
+ old.onplaying();old.onended();old.onerror();
+ assert.equal(p.cache.size,0);
+ assert.equal(audios.length,1);
+ assert.equal(pending.length,3);
+ assert.equal(pending[2].signal.aborted,false);
+ pending[2].resolve(response());await again;
+ assert.equal(p.status,'playing');
+ assert.equal(p.cache.size,1);
+ p.stop();p.clearCache();
+});
+
+test('key, consent and strict filter changes invalidate late foreground audio and paused playback',async()=>{
+ for(const change of [{key:'another-placeholder'},{consent:false},{strictSpeechRoutes:true}]){
+  let finish,calls=0;
+  const {p,settings,audios}=fixture(false,()=>{calls++;return new Promise(resolve=>{finish=resolve;});});
+  const first=p.start();await tick();Object.assign(settings,change);finish(response());await first;
+  assert.equal(p.cache.size,0);assert.equal(audios.length,0);
+  Object.assign(settings,{key:'public-test-placeholder',consent:true,strictSpeechRoutes:false});
+  const retry=p.start();await tick();finish(response());await retry;
+  p.pause();Object.assign(settings,change);p.resume();
+  audios[0].onended();await tick();
+  assert.equal(p.status,'idle');assert.equal(p.cache.size,0);assert.equal(calls,2);
+ }
+});
+
+test('a different key cannot reuse cached speech, and decoding failure requires an explicit retry',async()=>{
+ let calls=0;
+ const {p,settings}=fixture(false,async()=>{calls++;return response();});
+ await p.start();p.stop();
+ settings.key='another-placeholder';
+ await p.start();
+ assert.equal(calls,2);
+ assert.doesNotMatch(JSON.stringify([...p.cache.keys()]),/placeholder/);
+ p.audio.onerror();await tick();
+ assert.equal(p.status,'error');assert.equal(p.cache.size,0);assert.equal(calls,2);
+ await p.start();assert.equal(calls,3);assert.equal(p.status,'playing');
+ p.stop();p.clearCache();
+});
+
+test('revoking a full queue cannot dispatch its waiting segment after the old requests settle',async()=>{
+ const pending=[];
+ const {p,settings,audios}=fixture(false,(_,init)=>new Promise(resolve=>pending.push({resolve,signal:init.signal})));
+ const runs=[];
+ for(let index=0;index<3;index++){runs.push(p.start(index));await tick();}
+ assert.equal(pending.length,2);
+ settings.strictSpeechRoutes=true;p.invalidateOnline();
+ settings.strictSpeechRoutes=false;
+ for(const {signal,resolve} of pending){assert.ok(signal.aborted);resolve(response());}
+ await Promise.all(runs);await tick();
+ assert.equal(pending.length,2);assert.equal(audios.length,0);
+ assert.equal(p.cache.size,0);assert.equal(p.status,'idle');
+});
+
 test('failed prefetch is not silently retried on advance; explicit play can retry',async()=>{
  let calls=0;
  const {p}=fixture(true,async()=>{calls++;return calls===2?new Response('',{status:400}):response();});

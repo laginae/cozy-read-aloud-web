@@ -58,6 +58,10 @@ class PreparationPool {
     this.paused = false;
   }
   state(key) { return this.entries.get(key)?.state; }
+  discardReady(key, promise) {
+    const entry = this.entries.get(key);
+    if (entry?.state === 'ready' && entry.promise === promise) this.drop(entry);
+  }
   select(key) {
     for (const entry of this.entries.values()) {
       if (entry.state === 'queued' && entry.key !== key) this.drop(entry);

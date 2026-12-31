@@ -1,4 +1,5 @@
 import directory from '../vendor/mobile/catalog-client.js';
+import catalog from '@laginae/note-reader-core/speech-catalog';
 
 export function speechDirectory({model,voice,preset,strict,changed,language,custom}) {
   const t=(zh,en)=>language()?en:zh;
@@ -11,10 +12,19 @@ export function speechDirectory({model,voice,preset,strict,changed,language,cust
   label.append(caption,voices);voices.id='speech-voices';
   preset.parentElement.after(label,button,info);
   const base=[...preset.options].filter(o=>o.value!=='custom');
+  const defaults=catalog.ROUTER_DEFAULT;
+  if (!model.value && !voice.value) {
+    model.value=defaults.model;
+    voice.value=defaults.voice;
+  }
   const defaultVoices=['sarah','george','alice','daniel','brian','lily'];
   let choices=[];
   function update() {
     choices=directory.catalogChoices();
+    const listed=choices.find(row=>row.id===defaults.model);
+    choices=[{ id: defaults.model, name:'Kokoro 82M',
+      voices:[...new Set([defaults.voice,...(listed?.voices || [])])] },
+      ...choices.filter(row=>row.id!==defaults.model)];
     const options=new Map(base.map(o=>[o.value,o.textContent]));
     for(const item of choices)if(!options.has(item.id))options.set(item.id,item.name);
     preset.replaceChildren(...[...options].map(([id,name])=>new Option(name,id)),new Option(t('自定义模型','Custom model'),'custom'));

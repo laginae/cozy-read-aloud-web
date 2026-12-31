@@ -55,7 +55,7 @@ function filterPageHeaders(page, repeated) {
   const text = lines.map((line) => line.text.trim()).filter(Boolean).join('\n')
     .replace(/([A-Za-z])-\n(?=[a-z])/g, '$1').replace(/\n{3,}/g, '\n\n').trim();
   return { ...page, unfilteredText: page.text, text, omittedHeaderLines: omitted.size,
-    layout: { ...page.layout, lines, text } };
+    layout: require('./pdf-footnotes').indexFootnotes({ ...page.layout, lines, text }) };
 }
 
 module.exports = { edgeCandidates, recurringEdges, filterPageHeaders };

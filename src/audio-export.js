@@ -1,4 +1,5 @@
 import { requestAudio, onlineBody } from "./player.js";
+import { audioKey, onlineSnapshot, sameConfiguration } from "./audio-preparation.js";
 export const EXPORT_LIMITS = {
   segments: 40,
   characters: 8000,
@@ -59,22 +60,25 @@ export async function exportAudio(
     Context = globalThis.AudioContext,
   } = {},
 ) {
-  if (!confirmed) throw new Error("请先确认导出范围及可能产生的费用。");
+  if (confirmed !== true) throw new Error("请先确认导出范围及可能产生的费用。");
   exportSummary(items);
-  for (const item of items) onlineBody(item.text, settings);
-  if (settings.engine !== "openrouter")
+  const snapshot = onlineSnapshot(settings);
+  if (snapshot.engine !== "openrouter")
     throw new Error("系统语音不能导出音频，请选择在线语音。");
+  const texts = items.map(item => item.text);
+  for (const text of texts) onlineBody(text, snapshot);
+  const check = () => {
+    signal.throwIfAborted();
+    if (!sameConfiguration(snapshot, settings))
+      throw new DOMException("语音设置已改变，导出已取消。", "AbortError");
+  };
   const context = new Context(),
     chunks = [];
   let total = 0;
   try {
-    for (const [index, item] of items.entries()) {
-      signal.throwIfAborted();
-      const key = JSON.stringify([
-        settings.model,
-        settings.onlineVoice,
-        item.text,
-      ]);
+    for (const [index, text] of texts.entries()) {
+      check();
+      const key = audioKey(text, snapshot);
       let blob = cache.get(key);
       if (!blob) {
         const controller = new AbortController(),
@@ -83,19 +87,33 @@ export async function exportAudio(
         const timeout = setTimeout(() => controller.abort(), 60000);
         try {
           blob = await requestAudio(
-            item.text,
+            text,
             settings,
             controller.signal,
             fetcher,
           );
+        } catch (error) {
+          check();
+          if (controller.signal.aborted)
+            throw new Error("语音合成等待超过 60 秒，导出已停止，没有自动重试。");
+          throw error;
         } finally {
           clearTimeout(timeout);
           signal.removeEventListener("abort", abort);
         }
       }
-      signal.throwIfAborted();
-      const decoded = await context.decodeAudioData(await blob.arrayBuffer());
-      signal.throwIfAborted();
+      check();
+      const buffer = await blob.arrayBuffer();
+      check();
+      let decoded;
+      try {
+        decoded = await context.decodeAudioData(buffer);
+      } catch {
+        check();
+        if (cache.get(key) === blob) cache.delete(key);
+        throw new Error("无法解码语音音频，导出已停止，没有自动重试。");
+      }
+      check();
       const rate = EXPORT_LIMITS.sampleRate,
         length = Math.ceil(decoded.duration * rate);
       if (
@@ -120,11 +138,11 @@ export async function exportAudio(
       }
       total += length;
       chunks.push(output);
-      onprogress(index + 1, items.length);
+      onprogress(index + 1, texts.length);
     }
-    signal.throwIfAborted();
-    return encodeWav(chunks);
   } finally {
     await context.close();
   }
+  check();
+  return encodeWav(chunks);
 }

@@ -1,11 +1,21 @@
 'use strict';
-const { sanitizeAcademicTextForSpeech: cleanMarkdown } = require('@laginae/note-reader-core');
-const { academicLatex, academicOptions } = require('./pdf-speech/academic-speech');
+const { sanitizeAcademicTextForSpeech, sanitizeExtractedTextForSpeech } = require('@laginae/note-reader-core/text-cleaning');
 
-function sanitizeAcademicTextForSpeech(text, settings = {}) {
-  const options = academicOptions(settings);
-  // Use the same formula reader as PDF before the shared Markdown cleanup.
-  return cleanMarkdown(academicLatex(String(text ?? ''), options), options);
+function textKind(file, fallback = 'markdown') {
+  const extension = String(file?.extension || '').toLowerCase();
+  if (extension === 'pdf') return 'pdf';
+  if (extension === 'html' || extension === 'htm') return 'html';
+  if (extension === 'txt') return 'text';
+  return fallback;
 }
 
-module.exports = { sanitizeAcademicTextForSpeech };
+// The panel may have taken focus before the selection event fired. Capture
+// editor text and coordinates together, not just the selected substring.
+function editorSource(file, view, snapshot) {
+  if (!file || view?.file !== file || (snapshot?.leaf && snapshot.leaf.view !== view)) return {};
+  const editor = view.editor;
+  const from = snapshot?.from ?? editor?.getCursor?.('from');
+  return { sourceText: editor?.getValue?.(), sourceOffset: from && editor?.posToOffset?.(from) };
+}
+
+module.exports = { sanitizeAcademicTextForSpeech, sanitizeExtractedTextForSpeech, textKind, editorSource };

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mapPdfItems, selectedPdfBlocks, singleItemLayout } from "../src/pdf-selection.js";
+import { queueBlocks } from "../src/speech-queue.js";
 function fixture() {
   const items = [
       "Repeated public line.",
@@ -59,4 +60,19 @@ test("read from PDF selection retains only the suffix then later blocks", () => 
   assert.throws(() =>
     selectedPdfBlocks(doc, { docId: "other", parts: snapshot.parts }),
   );
+});
+
+test("a PDF suffix clips the source lines but does not bypass filtering for later blocks", () => {
+  const doc = fixture(), [first, second, last] = doc.blocks;
+  first.lines.push(...second.lines);
+  doc.blocks.splice(1, 1);
+  last.lines[0].runningHeader = true;
+  last.rects = [[40, 638, 140, 652]];
+  mapPdfItems(doc, first.pageData);
+  const selected = selectedPdfBlocks(doc, {docId:doc.id,parts:[
+    {block:0,itemIndex:1,start:9,end:15}
+  ]}, true);
+  assert.deepEqual(selected[0].lines, second.lines);
+  assert.equal(selected[1].rects, last.rects);
+  assert.deepEqual(queueBlocks(doc, selected, {skipHeaders:true}).map(x=>x.text), ["public line."]);
 });

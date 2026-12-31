@@ -31,7 +31,10 @@ import {
 } from "lucide";
 import { listeningTools } from './listening-tools.js';
 import { speechDirectory } from './speech-directory.js';
+import catalog from "@laginae/note-reader-core/speech-catalog";
 import { ReaderPlayer } from "./player.js";
+import { bindSleep, volumeSupported } from "./browser-playback.js";
+import mediaControls from "@laginae/note-reader-core/media-session";
 import { bindReadingPreview } from './reading-preview.js';
 import { formatPreviewSample } from './speech-queue.js';
 import { passageSeek } from './passage-seek.js';
@@ -90,9 +93,10 @@ const settings = {
   voice: "",
   speed: 1,
   volume: 1,
+  volumeLeveling: saved.volumeLeveling === true,
   key: "",
-  model: "elevenlabs/eleven-multilingual-v2",
-  onlineVoice: "sarah",
+  model: catalog.ROUTER_DEFAULT.model,
+  onlineVoice: catalog.ROUTER_DEFAULT.voice,
   consent: false,
   prefetch: false,
   academic: true,
@@ -134,9 +138,27 @@ const player = new ReaderPlayer({
 });
 let exportController = null,
   exportItems = [],
-  sleepTimer = null,
   contextSnapshot = null;
-const abortExport = () => exportController?.abort();
+player.sleep = bindSleep({
+  select: $("sleep-timer"), status: $("sleep-status"), current: () => player,
+  outline: () => state.current?.outline, notify, english: () => $("interface-language").value === "en",
+});
+const media = new mediaControls.ReaderMediaSession(
+  () => ["playing", "paused", "loading"].includes(player.status) ? player.items : null,
+  { play: () => player.resume(), pause: () => player.pause(), stop: () => player.stop(),
+    seekforward: data => player.seek(mediaControls.seekStep(data)),
+    seekbackward: data => player.seek(-mediaControls.seekStep(data)),
+    previoustrack: () => player.jump(player.index - 1), nexttrack: () => player.jump(player.index + 1) },
+  navigator.mediaSession, globalThis.MediaMetadata,
+);
+function abortExport() {
+  $("export-consent").checked = false;
+  if (!exportController) return;
+  exportController.abort();
+  exportController = null;
+  $("export-confirm").disabled = false;
+  $("export-progress").textContent = "已取消；已发送的请求可能仍计费。";
+}
 function renderAudioTime(time = 0, duration = 0) {
   const format = (n) =>
     Number.isFinite(n)
@@ -348,6 +370,8 @@ function addDocument(doc) {
 }
 const updatePassageSlider = passageSeek($('progress'),()=>player.items,value=>player.jump(value));
 function renderPlayer() {
+  if (player.sleep.sync()) return;
+  media.update(player.audio, player.status === "paused");
   tools?.refresh();
   const labels = {
     idle: "已停止",
@@ -628,36 +652,29 @@ function refreshVoices() {
     : "当前尚未返回音色，可尝试浏览器默认语音，或选择在线接口。";
   renderPlayer();
 }
-function updateEngine() {
+function setOnlineConsent(consent) {
   abortExport();
-  player.stop();
-  player.clearCache();
+  settings.consent = consent;
+  $("online-consent").checked = consent;
+  player.invalidateOnline();
+}
+function updateEngine() {
   settings.engine = $("engine").value;
   $("system-options").hidden = settings.engine !== "system";
   $("online-options").hidden = settings.engine !== "openrouter";
-  settings.consent = false;
-  $("online-consent").checked = false;
-  renderPlayer();
+  setOnlineConsent(false);
 }
 function changedOnline() {
-  abortExport();
-  player.stop();
-  player.clearCache();
   settings.strictSpeechRoutes=$("speech-strict").checked;
   settings.key = $("api-key").value.trim();
   settings.model = $("model").value.trim();
   settings.onlineVoice = $("online-voice").value.trim();
-  settings.consent = false;
-  $("online-consent").checked = false;
+  setOnlineConsent(false);
 }
 function clearKey() {
-  abortExport();
   settings.key = "";
-  settings.consent = false;
   $("api-key").value = "";
-  $("online-consent").checked = false;
-  player.stop();
-  player.clearCache();
+  setOnlineConsent(false);
 }
 $("import").onclick = $("empty-import").onclick = () => $("file-input").click();
 $("file-input").onchange = (e) => importFiles(e.target.files);
@@ -739,21 +756,15 @@ $("rewind").onclick = () => player.seek(-5);
 $("forward").onclick = () => player.seek(5);
 $("outline-search").oninput = renderOutline;
 $("clear-cache").onclick = () => {
-  player.stop();
-  player.clearCache();
-  renderPlayer();
+  abortExport();
+  player.invalidateOnline();
   notify("本次播放缓存已清理。");
 };
-$("sleep-timer").onchange = (e) => {
-  clearTimeout(sleepTimer);
-  const minutes = Number(e.target.value);
-  if (minutes)
-    sleepTimer = setTimeout(() => {
-      player.stop();
-      $("sleep-timer").value = "0";
-      notify("已到定时时间，朗读已停止。");
-    }, minutes * 60000);
-};
+const level = $("volume-leveling");
+level.disabled = !volumeSupported(document.createElement("audio"));
+level.checked = !level.disabled && settings.volumeLeveling;
+if (level.disabled) settings.volumeLeveling = false;
+level.onchange = () => { settings.volumeLeveling = level.checked; };
 function queueForScope() {
   return $("scope").value === "all"
     ? buildQueue(state.current, settings)
@@ -784,6 +795,9 @@ $("export-cancel").onclick = () => {
   $("export-dialog").close();
 };
 $("export-dialog").addEventListener("cancel", abortExport);
+$("export-consent").onchange = e => {
+  if (!e.target.checked) abortExport();
+};
 $("export-confirm").onclick = async () => {
   if (exportController) return;
   if (!$("export-consent").checked) {
@@ -791,19 +805,19 @@ $("export-confirm").onclick = async () => {
     return;
   }
   player.stop();
-  const controller = (exportController = new AbortController()),
-    snapshot = { ...settings };
+  const controller = (exportController = new AbortController());
   $("export-confirm").disabled = true;
   try {
-    const blob = await exportAudio(exportItems, snapshot, {
+    const blob = await exportAudio(exportItems, settings, {
       signal: controller.signal,
       confirmed: true,
-      cache: new Map(player.cache),
+      cache: player.cache,
       onprogress: (n, total) => {
+        if (exportController !== controller) return;
         $("export-progress").textContent = `已完成 ${n} / ${total} 段`;
       },
     });
-    if (controller.signal.aborted) return;
+    if (exportController !== controller || controller.signal.aborted) return;
     const url = URL.createObjectURL(blob),
       link = document.createElement("a");
     link.href = url;
@@ -815,13 +829,13 @@ $("export-confirm").onclick = async () => {
     $("export-dialog").close();
     notify("音频已生成，已开始下载 WAV 文件。");
   } catch (e) {
-    $("export-progress").textContent = controller.signal.aborted
-      ? "已取消；已发送的请求可能仍计费。"
-      : e.message;
+    if (exportController === controller) $("export-progress").textContent = e.message;
   } finally {
-    snapshot.key = "";
-    exportController = null;
-    $("export-confirm").disabled = false;
+    if (exportController === controller) {
+      exportController = null;
+      $("export-confirm").disabled = false;
+      $("export-consent").checked = false;
+    }
   }
 };
 $("speed").onchange = (e) => player.setSpeed(Number(e.target.value));
@@ -874,13 +888,7 @@ $("voice").onchange = (e) => {
 };
 for (const id of ["api-key", "model", "online-voice"])
   $(id).addEventListener("input", changedOnline);
-$("online-consent").onchange = (e) => {
-  settings.consent = e.target.checked;
-  if (!settings.consent) {
-    player.stop();
-    player.clearCache();
-  }
-};
+$("online-consent").onchange = e => setOnlineConsent(e.target.checked);
 $("clear-key").onclick = clearKey;
 for (const [id, key] of [
   ["academic", "academic"],
@@ -1009,6 +1017,7 @@ document.addEventListener("freeze", () => player.setHidden(true));
 window.addEventListener("pageshow", () => player.setHidden(document.hidden));
 window.addEventListener("pagehide", () => {
   player.setHidden(true);
+  media.dispose();
   cancelImport();
   clearKey();
   $("paste-text").value = "";
@@ -1057,8 +1066,13 @@ $("follow").setAttribute("aria-pressed", String(state.follow));
 const translateInterface = installInterfaceLanguage(saved.language);
 const refreshPreview = bindReadingPreview($('academic-preview'),()=>settings,()=>$('interface-language').value,formatPreviewSample);
 $("function-style").disabled = $("interval-style").disabled = settings.mathMode === 'all';
+$("model").value = settings.model;
+$("online-voice").value = settings.onlineVoice;
 const updateDirectory=speechDirectory({model:$('model'),voice:$('online-voice'),preset:$('speech-model'),
   strict:$('speech-strict'),changed:changedOnline,language:()=>$('interface-language').value==='en'});
+$("speech-refresh").addEventListener("click", event => {
+  if (event.isTrusted && settings.strictSpeechRoutes) setOnlineConsent(false);
+});
 function setInterfaceLanguage(next) {
   const language = next === "en" ? "en" : "zh-CN";
   $("interface-language").value = language;
@@ -1067,6 +1081,7 @@ function setInterfaceLanguage(next) {
   button.setAttribute("aria-label", button.title);
   button.lang = language === "en" ? "zh-CN" : "en";
   translateInterface(language);
+  player.sleep.refresh();
   updateDirectory();
   tools?.refresh();
   refreshPreview();
@@ -1075,6 +1090,7 @@ setInterfaceLanguage(saved.language);
 const persistPreferences = () => {
   if (!writePreferences(preferenceStorage, $("remember-preferences").checked, {
     ...settings, highlight: state.highlight, follow: state.follow, fontSize: state.fontSize,
+    volumeLeveling: level.disabled ? saved.volumeLeveling : settings.volumeLeveling,
     language: $("interface-language").value, dark: $("dark-mode").checked, contextMenu: $("context-enabled").checked,
   }) && $("remember-preferences").checked) notify("偏好无法保存；本次仍可正常使用。");
 };

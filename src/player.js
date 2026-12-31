@@ -1,10 +1,14 @@
-import { AudioPreparation, PlaybackTimings, audioKey } from "./audio-preparation.js";
+import { AudioPreparation, PlaybackTimings, audioKey, onlineSnapshot, sameConfiguration } from "./audio-preparation.js";
 import { ListeningPractice, missingAudio } from './practice-session.js';
 import catalog from '@laginae/note-reader-core/speech-catalog';
+import { audioGain } from './browser-playback.js';
 export const ENDPOINT = "https://openrouter.ai/api/v1/audio/speech";
 export function onlineBody(text, settings) {
-  if (!settings.consent || !settings.key?.trim())
+  if (settings.engine !== "openrouter" || settings.consent !== true ||
+      !settings.key?.trim() || /[\r\n]/.test(settings.key))
     throw new Error("请先填写密钥并确认在线处理授权。");
+  if (settings.strictSpeechRoutes !== undefined && typeof settings.strictSpeechRoutes !== "boolean")
+    throw new Error("严格筛选设置无效，请重新确认。");
   if (!text.trim() || text.length > 500)
     throw new Error("朗读分段长度超出原型限制。");
   if (!settings.model?.trim() || !settings.onlineVoice?.trim())
@@ -19,7 +23,14 @@ export function onlineBody(text, settings) {
   };
 }
 export async function requestAudio(text, settings, signal, fetcher = fetch, onphase = () => {}) {
-  const body = onlineBody(text, settings);
+  const snapshot = onlineSnapshot(settings);
+  const check = () => {
+    signal.throwIfAborted();
+    if (!sameConfiguration(snapshot, settings))
+      throw new DOMException("语音设置已改变，请重新开始。", "AbortError");
+  };
+  check();
+  const body = onlineBody(text, snapshot);
   let response;
   try {
     response = await fetcher(ENDPOINT, {
@@ -30,15 +41,16 @@ export async function requestAudio(text, settings, signal, fetcher = fetch, onph
       cache: "no-store",
       signal,
       headers: {
-        Authorization: `Bearer ${settings.key.trim()}`,
+        Authorization: `Bearer ${snapshot.key.trim()}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify(body),
     });
-  } catch (error) {
-    if (signal.aborted) throw error;
+  } catch {
+    check();
     throw new Error("无法连接语音服务：请检查网络及浏览器跨域限制。");
   }
+  check();
   if (!response.ok) {
     const reasons = {
       400: "服务方拒绝了这一段，请检查模型、音色或文本格式；HTTP 400 不代表额度不足。",
@@ -60,11 +72,18 @@ export async function requestAudio(text, settings, signal, fetcher = fetch, onph
   if (!response.body?.getReader) throw new Error("浏览器不支持有界音频下载。");
   const reader = response.body.getReader(),
     parts = [];
-  onphase("download");
+  const cancel = () => { void reader.cancel().catch(() => {}); };
+  signal.addEventListener("abort", cancel, { once: true });
   let size = 0;
   try {
+    onphase("download");
     for (;;) {
-      const { value, done } = await reader.read();
+      check();
+      const { value, done } = await reader.read().catch(() => {
+        check();
+        throw new Error("音频下载中断，请稍后再试。");
+      });
+      check();
       if (done) break;
       size += value.byteLength;
       if (size > limit) {
@@ -74,6 +93,7 @@ export async function requestAudio(text, settings, signal, fetcher = fetch, onph
       parts.push(value);
     }
   } finally {
+    signal.removeEventListener("abort", cancel);
     reader.releaseLock();
   }
   if (!size) throw new Error("服务返回了空音频。");
@@ -171,6 +191,16 @@ export class ReaderPlayer {
   clearCache() {
     this.preparation.clearCache();
   }
+  invalidateOnline() {
+    this.clearCache();
+    this.stop();
+  }
+  current(generation) {
+    if (generation !== this.generation) return false;
+    if (this.preparation.current()) return true;
+    this.invalidateOnline();
+    return false;
+  }
   cacheInfo() {
     return {
       count: this.cache.size,
@@ -208,6 +238,7 @@ export class ReaderPlayer {
     this.sourceProgress = 0;
     this.phase = this.settings.engine === "system" ? "system" : "request";
     this.emit();
+    if (generation !== this.generation) return;
     if (this.practice?.visited.has(this.index) && !this.available(this.index)) {
       this.fail(Error(missingAudio)); return;
     }
@@ -254,16 +285,20 @@ export class ReaderPlayer {
       } else {
         const waiting = this.timings.now();
         const blob = await this.preparation.prepare(text, s);
-        if (generation !== this.generation) return;
+        if (!this.current(generation)) return;
         this.timings.record("foregroundWait", this.timings.now() - waiting);
         this.phase = "playback";
         this.emit();
+        if (!this.current(generation)) return;
+        const gain = this.settings.volumeLeveling ? await audioGain(blob) : 1;
+        if (!this.current(generation) || this.sleep?.sync()) return;
+        this.levelGain = gain;
         this.url = URL.createObjectURL(blob);
         const audio = (this.audio = new this.AudioClass(this.url));
         this.audioStartedAt = this.timings.now();
         let measured = false;
         audio.onplaying = () => {
-          if (generation !== this.generation || audio !== this.audio) return;
+          if (!this.current(generation) || audio !== this.audio) return;
           if (this.status === "paused" || this.hidden) { audio.pause(); return; }
           if (!measured) this.practice?.began(this.index);
           if (!measured || this.timings.intent) this.timings.playing(this.audioStartedAt);
@@ -273,29 +308,32 @@ export class ReaderPlayer {
         audio.onpause = () => {
           if (generation === this.generation && audio === this.audio && !audio.ended && audio.paused !== false) this.pause();
         };
-        audio.volume = this.settings.volume;
+        audio.volume = this.settings.volume * gain;
         audio.playbackRate = this.settings.speed;
         audio.ontimeupdate = audio.onloadedmetadata = () => {
-          if (generation === this.generation)
+          if (this.current(generation))
             this.onprogress(audio.currentTime, audio.duration);
         };
         audio.onended = () => this.ended(generation);
         audio.onerror = () => {
-          if (generation === this.generation)
+          if (this.current(generation)) {
+            this.cache.delete(audioKey(text, s));
             this.fail(new Error("浏览器无法解码语音音频。"));
+          }
         };
         if (this.status !== "paused") await this.playAudio(generation);
       }
     } catch (error) {
-      if (generation !== this.generation) return;
+      if (!this.current(generation)) return;
       this.fail(error);
     }
   }
   async playAudio(generation = this.generation) {
+    if (!this.current(generation) || !this.audio) return;
     const audio = this.audio;
     try {
       await audio.play();
-      if (generation === this.generation && audio === this.audio) {
+      if (this.current(generation) && audio === this.audio) {
         if (this.status === "paused") {
           audio.pause();
           return;
@@ -303,8 +341,9 @@ export class ReaderPlayer {
         this.status = "playing";
         this.emit();
       }
-    } catch {
-      if (generation === this.generation) {
+    } catch (error) {
+      if (this.current(generation) && audio === this.audio) {
+        if (error?.name === "NotSupportedError") return audio.onerror();
         this.status = "paused";
         this.emit();
         this.onerror("浏览器需要一次播放操作。请点击继续，已合成音频会保留。");
@@ -312,11 +351,12 @@ export class ReaderPlayer {
     }
   }
   async ended(generation) {
-    if (generation !== this.generation) return;
+    if (!this.current(generation)) return;
     if (this.status === "paused") {
       this.endedPaused = true;
       return;
     }
+    if (this.sleep?.ended()) return;
     let next=this.index+1;
     const practice=this.practice;
     if (practice) {
@@ -326,7 +366,7 @@ export class ReaderPlayer {
       try {
         next=await practice.after(this.index,this.items,i=>this.available(i),()=>this.emit(),ms);
       } catch(error) { if (generation===this.generation) this.fail(error); return; }
-      if (generation!==this.generation) return;
+      if (!this.current(generation)) return;
       if (this.status==='paused') {this.pausedNext=next;return;}
     }
     this.advance(next);
@@ -354,7 +394,7 @@ export class ReaderPlayer {
   }
   resume() {
     if (this.status !== "paused") return;
-    if (this.hidden) return;
+    if (this.hidden || !this.current(this.generation)) return;
     this.preparation.pause(false);
     this.practice?.pause(false);
     if (this.practice?.waiting) { this.status="playing";this.emit();return; }
@@ -404,7 +444,8 @@ export class ReaderPlayer {
   }
   setVolume(value) {
     this.settings.volume = value;
-    if (this.audio) this.audio.volume = value;
+    if (this.audio) this.audio.volume = value * (this.levelGain ?? 1);
+    this.sleep?.sync();
     if (this.utterance) this.utterance.volume = value;
   }
   fail(error) {
@@ -419,10 +460,10 @@ export class ReaderPlayer {
   }
   prefetchNext(generation = this.generation) {
     if (this.practice) return;
-    if (generation !== this.generation || this.hidden || this.status === "paused"
+    if (!this.current(generation) || this.hidden || this.status === "paused"
       || this.settings.engine !== "openrouter" || this.settings.prefetch !== true) return;
     const next = this.items[this.index + 1];
-    if (!next || next.text.length > 500) return;
+    if (!next || next.text.length > 500 || this.sleep?.beyond(this.index + 1)) return;
     void this.preparation.prepare(next.text, { ...this.settings }, true).catch(() => {});
   }
   setHidden(hidden) {
